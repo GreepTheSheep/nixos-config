@@ -31,7 +31,7 @@
   };
 
   config = {
-    host.nixpkgs = "unstable";
+    host.nixpkgs = "stable";
     host.hermes-agent.enable = true;
 
     nixos = {

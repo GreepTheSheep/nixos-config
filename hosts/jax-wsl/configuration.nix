@@ -47,7 +47,7 @@
       defaultUser = config.nixos.system.user.defaultuser.name;
     };
 
-    host.nixpkgs = "unstable";
+    host.nixpkgs = "stable";
 
     # Disable rules that are not necessary on WSL
     nixos = {

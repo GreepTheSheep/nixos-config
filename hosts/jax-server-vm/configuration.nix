@@ -31,7 +31,7 @@
   };
 
   config = {
-    host.nixpkgs = "unstable";
+    host.nixpkgs = "stable";
     virtualisation.vmware.guest.enable = true;
     sops.age.keyFile = "/root/.secrets/keys.txt";
 

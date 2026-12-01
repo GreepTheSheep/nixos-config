@@ -31,7 +31,7 @@
   };
 
   config = {
-    host.nixpkgs = "unstable";
+    host.nixpkgs = "stable";
 
     nixos.desktop = {
       enable = true;
