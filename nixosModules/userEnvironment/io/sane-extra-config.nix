@@ -1,6 +1,10 @@
 { config, lib, pkgs, ... }:
 
-# thanks to https://raw.githubusercontent.com/michalrus/dotfiles/refs/heads/master/modules/sane-extra-config/default.nix
+# Adapted for the new SANE module of nixpkgs >= 2026-11 (unstable), which
+# removed `hardware.sane.configDir`, `hardware.sane.snapshot` and
+# `pkgs.mkSaneConfig`. libsane now reads its configuration from
+# `/etc/sane.d`, so extra lines are merged into a per-backend `<backend>.conf`
+# placed there (files in `/etc/sane.d` take precedence over the store ones).
 
 with lib;
 
@@ -8,23 +12,29 @@ let
 
   cfg = config.hardware.sane;
 
-  pkg = if cfg.snapshot then pkgs.sane-backends-git else pkgs.sane-backends;
+  pkg = cfg.backends-package.override {
+    scanSnapDriversUnfree = cfg.drivers.scanSnap.enable;
+    scanSnapDriversPackage = cfg.drivers.scanSnap.package;
+  };
 
   backends = [ pkg ] ++ cfg.extraBackends;
 
-  saneConfig = pkgs.mkSaneConfig { paths = backends; };
+  configDirs = map (backend: "${backend}/etc/sane.d") backends;
 
-  saneExtraConfig = pkgs.runCommand "sane-extra-config" { } ''
-    cp -Lr '${saneConfig}'/etc/sane.d $out
-    chmod +w $out
-    ${concatMapStrings (c: ''
-      f="$out/${c.name}.conf"
-      [ ! -e "$f" ] || chmod +w "$f"
-      cat ${builtins.toFile "sane-config-part" (c.value + "\n")} >>"$f"
-      chmod -w "$f"
-    '') (mapAttrsToList nameValuePair cfg.extraConfig)}
-    chmod -w $out
-  '';
+  # Copy the upstream `<name>.conf` (if a backend ships one) and append the
+  # extra lines to it.
+  mergeConfig =
+    name: extra:
+    pkgs.runCommand "sane-${name}.conf" { } ''
+      for dir in ${escapeShellArgs configDirs}; do
+        if [ -f "$dir/${name}.conf" ]; then
+          cat "$dir/${name}.conf" > $out
+          break
+        fi
+      done
+      touch $out
+      printf '%s\n' ${escapeShellArg extra} >> $out
+    '';
 
 in
 
@@ -36,10 +46,20 @@ in
       example = {
         "some-backend" = "# some lines to add to its .conf";
       };
+      description = ''
+        Lines to append to the configuration file of the given SANE backend.
+        The attribute name is the backend name (e.g. `genesys`) and the value
+        is written to `/etc/sane.d/<backend>.conf`.
+      '';
     };
   };
 
   config = mkIf (cfg.enable && cfg.extraConfig != { }) {
-    hardware.sane.configDir = saneExtraConfig.outPath;
+    environment.etc = mapAttrs' (
+      name: extra:
+      nameValuePair "sane.d/${name}.conf" {
+        source = mergeConfig name extra;
+      }
+    ) cfg.extraConfig;
   };
 }
