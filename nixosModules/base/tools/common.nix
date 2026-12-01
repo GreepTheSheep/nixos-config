@@ -43,7 +43,6 @@
       wget
       curl
       perl
-      btop
       ncdu
       jq
       usbutils
