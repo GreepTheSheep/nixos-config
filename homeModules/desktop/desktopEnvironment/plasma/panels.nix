@@ -88,6 +88,7 @@
                 ++ [ "applications:org.kde.dolphin.desktop" ]
                 ++ lib.optional config.homeManager.applications.communication.discord.enable "applications:discord.desktop"
                 ++ lib.optional config.homeManager.applications.media.feishin.enable "applications:feishin.desktop"
+                ++ lib.optional config.homeManager.applications.development.vscode.enable "applications:code.desktop"
                 ++ [ "applications:org.kde.konsole.desktop" ]
                 ++ [ "applications:bitwarden.desktop" ]
                 ++ lib.optional config.homeManager.applications.media.jellyfin.enable "applications:org.jellyfin.JellyfinDesktop.desktop";
