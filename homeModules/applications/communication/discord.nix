@@ -28,7 +28,12 @@ in
 
   config = lib.mkIf cfg.enable {
     programs = {
-      discord.enable = cfg.enable && !cfg.useVesktop;
+      discord = {
+        enable = cfg.enable && !cfg.useVesktop;
+        # The nixpkgs build is fixed: stop Discord from auto-updating its
+        # modules at runtime (otherwise it breaks out of the Nix store).
+        settings.SKIP_MODULE_UPDATE = true;
+      };
       vesktop.enable = cfg.enable && cfg.useVesktop;
     };
   };
