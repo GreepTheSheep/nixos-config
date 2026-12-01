@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  nixpkgs-version: nixos-26.05
+  nixpkgs-version: nixos-26.11
 
 jobs:
   update:

@@ -1,4 +1,9 @@
-{ config, lib, osConfig, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}:
 
 {
   imports = [
@@ -20,7 +25,7 @@
     home = {
       username = "${osConfig.nixos.system.user.defaultuser.name}";
       homeDirectory = "/home/${osConfig.nixos.system.user.defaultuser.name}";
-      stateVersion = "26.05";
+      stateVersion = "26.11";
     };
 
     programs.home-manager.enable = true;
