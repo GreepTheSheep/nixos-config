@@ -19,6 +19,18 @@
         default = false;
         description = "Enable GPU for the Jellyfin container";
       };
+
+      enableWebRadio = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Enable Jellyfin WebRadio container";
+      };
+
+      enableDiscordRadio = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Enable Jellyfin Discord Radio container";
+      };
     };
   };
 
@@ -40,7 +52,7 @@
           "d ${directory} 0755 ${user} users"
           "d ${directory}/config 0755 ${user} users"
           "d ${directory}/cache 0755 ${user} users"
-          "f+ ${directory}/media-bar-list.txt 0755 ${user} users - home\n"
+          "f ${directory}/media-bar-list.txt 0755 ${user} users - home\n"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
           "C+ ${caddySiteDirectory}/jellyfin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "jellyfin.caddy" ''
@@ -69,45 +81,109 @@
                 jellyfin $2a$14$kAfOmNHCCWefnuzdRX9UeeiRHmvcjDg3W8Ko0oSq6wnS6eix.zZ8O
               }
             }
+
+            ${lib.optionalString config.host.containers.jellyfin.enableWebRadio ''
+              radio.greep.fr {
+                import error-handler
+
+                vars {
+                  websiteName "WebRadio"
+                }
+
+                import hsts
+
+                #error 503 # Maintenance
+
+                reverse_proxy jellyfin-webradio:3000 {
+                  fail_duration 30s
+                  unhealthy_status 503
+                }
+              }
+            ''}
           ''}"
         ])
       ];
 
-      virtualisation.oci-containers.containers.jellyfin = {
-        image = "ghcr.io/jellyfin/jellyfin";
-        volumes = [
-          "${directory}/config:/config"
-          "${directory}/cache:/cache"
-          "${directory}/media-bar-list.txt:/jellyfin/jellyfin-web/avatars/list.txt:ro"
+      sops.secrets = {
+        "docker/jellyfin/music-radio-user" = { };
+        "docker/jellyfin/music-radio-password" = { };
+        "docker/jellyfin/music-radio-discordbot-token" = { };
+      };
 
-          "${moviesDirectory}:/media/films"
-          "${showsDirectory}:/media/series"
-          "${musicDirectory}:/media/music"
-          "${tvReplaysDirectory}:/media/tvreplays"
-        ]
-        ++ lib.optionals config.host.containers.jellyfin.enableGPU [
-          "/dev/nvidia-caps:/dev/nvidia-caps"
-          "/dev/nvidia0:/dev/nvidia0"
-          "/dev/nvidiactl:/dev/nvidiactl"
-          "/dev/nvidia-modeset:/dev/nvidia-modeset"
-          "/dev/nvidia-uvm:/dev/nvidia-uvm"
-          "/dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools"
-        ];
-        environment = {
-          TZ = "Europe/Paris";
-          JELLYFIN_PublishedServerUrl = "https://jellyfin.greep.fr";
-          NVIDIA_DRIVER_CAPABILITIES = lib.mkIf config.host.containers.jellyfin.enableGPU "all";
-          NVIDIA_VISIBLE_DEVICES = lib.mkIf config.host.containers.jellyfin.enableGPU "all";
+      sops.templates = {
+        "jellyfin-radio.env".content = ''
+          JELLYFIN_USERNAME=${config.sops.placeholder."docker/jellyfin/music-radio-user"}
+          JELLYFIN_PASSWORD=${config.sops.placeholder."docker/jellyfin/music-radio-password"}
+        '';
+        "jellyfin-discordbot.env".content = ''
+          DISCORD_TOKEN=${config.sops.placeholder."docker/jellyfin/music-radio-discordbot-token"}
+        '';
+      };
+
+      virtualisation.oci-containers.containers = {
+        jellyfin = {
+          image = "ghcr.io/jellyfin/jellyfin";
+          volumes = [
+            "${directory}/config:/config"
+            "${directory}/cache:/cache"
+            "${directory}/media-bar-list.txt:/jellyfin/jellyfin-web/avatars/list.txt:ro"
+
+            "${moviesDirectory}:/media/films"
+            "${showsDirectory}:/media/series"
+            "${musicDirectory}:/media/music"
+            "${tvReplaysDirectory}:/media/tvreplays"
+          ]
+          ++ lib.optionals config.host.containers.jellyfin.enableGPU [
+            "/dev/nvidia-caps:/dev/nvidia-caps"
+            "/dev/nvidia0:/dev/nvidia0"
+            "/dev/nvidiactl:/dev/nvidiactl"
+            "/dev/nvidia-modeset:/dev/nvidia-modeset"
+            "/dev/nvidia-uvm:/dev/nvidia-uvm"
+            "/dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools"
+          ];
+          environment = {
+            TZ = "Europe/Paris";
+            JELLYFIN_PublishedServerUrl = "https://jellyfin.greep.fr";
+            NVIDIA_DRIVER_CAPABILITIES = lib.mkIf config.host.containers.jellyfin.enableGPU "all";
+            NVIDIA_VISIBLE_DEVICES = lib.mkIf config.host.containers.jellyfin.enableGPU "all";
+          };
+          ports = [
+            "8096:8096"
+            "1900:1900/udp" # DLNA Discovery port
+          ];
+          networks = [ "caddy-bridge" ];
+          extraOptions = lib.mkIf config.host.containers.jellyfin.enableGPU [ "--device=nvidia.com/gpu=all" ];
+          dependsOn = [
+            "caddy"
+          ];
         };
-        ports = [
-          "8096:8096"
-          "1900:1900/udp" # DLNA Discovery port
-        ];
-        networks = [ "caddy-bridge" ];
-        extraOptions = lib.mkIf config.host.containers.jellyfin.enableGPU [ "--device=nvidia.com/gpu=all" ];
-        dependsOn = [
-          "caddy"
-        ];
+
+        jellyfin-webradio = lib.mkIf config.host.containers.jellyfin.enableWebRadio {
+          image = "ghcr.io/greepthesheep/jellyfin-webradio/jellyfin-webradio";
+          environment = {
+            TZ = "Europe/Paris";
+            JELLYFIN_URL = "http://jellyfin:8096";
+          };
+          environmentFiles = [
+            config.sops.templates."jellyfin-radio.env".path
+          ];
+          networks = [ "caddy-bridge" ];
+        };
+
+        jellyfin-discordradio = lib.mkIf config.host.containers.jellyfin.enableDiscordRadio {
+          image = "ghcr.io/greepthesheep/discord-jellyfin-radio/discord-jellyfin-radio";
+          environment = {
+            TZ = "Europe/Paris";
+            JELLYFIN_URL = "http://jellyfin:8096";
+            OWNER_ID = "330030648456642562";
+            VOICE_CHANNEL = "826883497830252606";
+          };
+          environmentFiles = [
+            config.sops.templates."jellyfin-radio.env".path
+            config.sops.templates."jellyfin-discordbot.env".path
+          ];
+          networks = [ "caddy-bridge" ];
+        };
       };
     };
 }

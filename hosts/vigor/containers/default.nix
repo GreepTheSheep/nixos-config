@@ -53,6 +53,7 @@
       jellyfin = {
         enable = true;
         enableGPU = true;
+        enableWebRadio = true;
       };
       nextcloud.enable = true;
       prometheus = {
