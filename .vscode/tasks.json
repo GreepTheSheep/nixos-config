@@ -36,7 +36,8 @@
         {
             "label": "Lint configuration (statix & deadnix)",
             "type": "shell",
-            "command": "echo 'Running Statix...' && nix run nixpkgs#statix -- check . && echo 'Running Deadnix (Scanning for unused code)...' && nix run nixpkgs#deadnix -- . --fail"
+            "command": "echo 'Running Statix...' && nix run nixpkgs#statix -- check . && echo 'Running Deadnix (Scanning for unused code)...' && nix run nixpkgs#deadnix -- . --fail",
+            "problemMatcher": []
         },
         {
             "label": "Delete old generations",
