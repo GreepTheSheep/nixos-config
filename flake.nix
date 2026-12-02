@@ -134,10 +134,10 @@
               inherit inputs;
             }
             // (if nixpkgsChoice == "unstable" then { home-manager = inputs.home-manager-unstable; } else { });
-          modules = (
+          modules =
             if hostname == "greep-nixos-live" then
               [
-                ({ pkgs, modulesPath, ... }: {
+                ({ modulesPath, ... }: {
                   imports = [
                     (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
                   ];
@@ -152,8 +152,7 @@
                 ./nixosModules/default.nix
                 ./hosts/${hostname}/default.nix
                 ./homeModules/homemanager.nix
-              ]
-          );
+              ];
         };
 
       hosts = {

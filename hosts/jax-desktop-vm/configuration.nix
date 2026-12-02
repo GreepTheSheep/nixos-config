@@ -32,42 +32,41 @@
 
   config = {
     host.nixpkgs = "stable";
-    nixos.desktop = {
-      enable = true;
-      desktopEnvironment = {
-        plasma6.enable = true;
-      };
-      displayManager = {
-        defaultSession = "plasma";
-        sddm.enable = true;
-      };
-      windowManager = {
-        hyprland.enable = false;
-      };
-    };
 
     virtualisation.vmware.guest.enable = true;
-    nixos.hardware = {
-      amdcpu.enable = true;
-      #sc0710.enable = true; # Elgato 4K60 Pro MK.2
-    };
 
-    nixos.server = {
-      ollama = {
+    nixos = {
+      desktop = {
         enable = true;
-        openFirewall = true;
+        desktopEnvironment = {
+          plasma6.enable = true;
+        };
+        displayManager = {
+          defaultSession = "plasma";
+          sddm.enable = true;
+        };
+        windowManager = {
+          hyprland.enable = false;
+        };
       };
-    };
+      hardware = {
+        amdcpu.enable = true;
+        #sc0710.enable = true; # Elgato 4K60 Pro MK.2
+      };
+      server = {
+        ollama = {
+          enable = true;
+          openFirewall = true;
+        };
+      };
 
-    nixos.system = {
-      user.defaultuser = {
+      system.user.defaultuser = {
         pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
       };
-    };
-
-    nixos.userEnvironment = {
-      enable = true;
-      flatpak.enable = true;
+      userEnvironment = {
+        enable = true;
+        flatpak.enable = true;
+      };
     };
   };
 }

@@ -157,7 +157,7 @@ in
   config = lib.mkIf cfg.enable {
     services.linux-wallpaperengine = {
       enable = true;
-      assetsPath = cfg.assetsPath;
+      inherit (cfg) assetsPath;
       audio.silent = cfg.silentAudio;
       wallpapers = map (w: {
         inherit (w) wallpaperId monitor;

@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ lib, ... }:
 
 {
   options.host = {
@@ -33,17 +33,41 @@
   config = {
     host.nixpkgs = "stable";
 
-    nixos.desktop = {
-      enable = true;
-      desktopEnvironment = {
-        plasma6.enable = true;
+    nixos = {
+      desktop = {
+        enable = true;
+        desktopEnvironment = {
+          plasma6.enable = true;
+        };
+        displayManager = {
+          defaultSession = "plasma";
+          sddm.enable = true;
+        };
+        windowManager = {
+          hyprland.enable = false;
+        };
       };
-      displayManager = {
-        defaultSession = "plasma";
-        sddm.enable = true;
+
+      hardware = {
+        amdcpu.enable = true;
+        nvidiagpu.enable = true;
       };
-      windowManager = {
-        hyprland.enable = false;
+
+      userEnvironment = {
+        enable = true;
+        config.enable = lib.mkForce false;
+        io.bluetooth.enable = true;
+        kdeconnect.enable = lib.mkForce false;
+        spotify.enable = lib.mkForce false;
+      };
+
+      system.user.defaultuser = {
+        pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
+      };
+
+      virtualisation = {
+        enable = true;
+        docker.enable = true;
       };
     };
 
@@ -61,32 +85,10 @@
       enableAllHardware = true;
     };
 
-    nixos.hardware = {
-      amdcpu.enable = true;
-      nvidiagpu.enable = true;
-    };
-
-    nixos.system = {
-      user.defaultuser = {
-        pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
-      };
-    };
-
-    nixos.userEnvironment = {
-      enable = true;
-      config.enable = lib.mkForce false;
-      io.bluetooth.enable = true;
-      kdeconnect.enable = lib.mkForce false;
-      spotify.enable = lib.mkForce false;
-    };
-
-    services.spice-autorandr.enable = true;
-    services.spice-vdagentd.enable = true;
-    services.spice-webdavd.enable = true;
-
-    nixos.virtualisation = {
-      enable = true;
-      docker.enable = true;
+    services = {
+      spice-autorandr.enable = true;
+      spice-vdagentd.enable = true;
+      spice-webdavd.enable = true;
     };
   };
 }

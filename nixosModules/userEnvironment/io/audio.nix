@@ -28,98 +28,100 @@
       wireplumber.enable = true;
       raopOpenFirewall = true;
 
-      extraConfig.pipewire-pulse = {
-        "pulse.rules" = [
-          {
-            matches = [
+      extraConfig = {
+        pipewire-pulse = {
+          "pulse.rules" = [
+            {
+              matches = [
+                {
+                  "application.process.binary" = "osu!";
+                }
+              ];
+
+              actions = {
+                update-props = {
+                  pulse.min.quantum = "128/48000";
+                  pulse.max.quantum = "128/48000";
+                };
+              };
+            }
+            {
+              matches = [
+                {
+                  "application.process.binary" = "wine64-preloader";
+                }
+              ];
+
+              actions = {
+                update-props = {
+                  pulse.min.quantum = "1024/48000";
+                };
+              };
+            }
+          ];
+        };
+
+        pipewire = {
+          # Paramètres globaux PipeWire pour réduire les glitches
+          "10-audio-quality" = {
+            "context.properties" = {
+              # Augmente la taille du buffer pour éviter les coupures lors de pics CPU
+              "default.clock.rate" = 48000;
+              "default.clock.quantum" = 2048; # Buffer plus grand = moins de glitches
+              "default.clock.min-quantum" = 128;
+              "default.clock.max-quantum" = 8192;
+
+              # Priorité temps réel pour l'audio
+              "core.daemon" = true;
+              "core.name" = "pipewire-0";
+            };
+
+            # NB : ces rt.time.* ne concernent que le démon. Ils sont de toute
+            # façon plafonnés à 200 ms par rtkit-daemon (rttime_usec_max codé en
+            # dur), donc inopérants tant que rtkit-daemon n'est pas relancé avec
+            # --rttime-usec-max=<valeur>. Voir le bloc extraConfig.client plus bas.
+            "context.modules" = [
               {
-                "application.process.binary" = "osu!";
+                name = "libpipewire-module-rtkit";
+                args = {
+                  "nice.level" = -11; # Priorité élevée pour l'audio
+                  "rt.prio" = 88;
+                  "rt.time.soft" = 2000000;
+                  "rt.time.hard" = 2000000;
+                };
+                flags = [
+                  "ifexists"
+                  "nofail"
+                ];
               }
             ];
-
-            actions = {
-              update-props = {
-                pulse.min.quantum = "128/48000";
-                pulse.max.quantum = "128/48000";
-              };
-            };
-          }
-          {
-            matches = [
-              {
-                "application.process.binary" = "wine64-preloader";
-              }
-            ];
-
-            actions = {
-              update-props = {
-                pulse.min.quantum = "1024/48000";
-              };
-            };
-          }
-        ];
-      };
-
-      extraConfig.pipewire = {
-        # Paramètres globaux PipeWire pour réduire les glitches
-        "10-audio-quality" = {
-          "context.properties" = {
-            # Augmente la taille du buffer pour éviter les coupures lors de pics CPU
-            "default.clock.rate" = 48000;
-            "default.clock.quantum" = 2048; # Buffer plus grand = moins de glitches
-            "default.clock.min-quantum" = 128;
-            "default.clock.max-quantum" = 8192;
-
-            # Priorité temps réel pour l'audio
-            "core.daemon" = true;
-            "core.name" = "pipewire-0";
           };
 
-          # NB : ces rt.time.* ne concernent que le démon. Ils sont de toute
-          # façon plafonnés à 200 ms par rtkit-daemon (rttime_usec_max codé en
-          # dur), donc inopérants tant que rtkit-daemon n'est pas relancé avec
-          # --rttime-usec-max=<valeur>. Voir le bloc extraConfig.client plus bas.
-          "context.modules" = [
-            {
-              name = "libpipewire-module-rtkit";
-              args = {
-                "nice.level" = -11; # Priorité élevée pour l'audio
-                "rt.prio" = 88;
-                "rt.time.soft" = 2000000;
-                "rt.time.hard" = 2000000;
-              };
-              flags = [
-                "ifexists"
-                "nofail"
-              ];
-            }
-          ];
+          # AirPlay avec latence augmentée
+          "10-airplay" = {
+            "context.modules" = [
+              {
+                name = "libpipewire-module-raop-discover";
+                args = {
+                  "raop.latency.ms" = 500; # Augmente la latence pour AirPlay
+                };
+              }
+            ];
+          };
         };
 
-        # AirPlay avec latence augmentée
-        "10-airplay" = {
-          "context.modules" = [
-            {
-              name = "libpipewire-module-raop-discover";
-              args = {
-                "raop.latency.ms" = 500; # Augmente la latence pour AirPlay
-              };
-            }
-          ];
-        };
-      };
-
-      # Crash immédiat de Mumble : libpipewire-module-rt, chargé par le
-      # client.conf de PipeWire pour les clients, passe par RTKit qui impose
-      # RLIMIT_RTTIME soft == hard == 200 ms ; un thread RT qui dépasse ce budget
-      # fait tuer tout le processus par le noyau (SIGKILL, sans log ni coredump).
-      # module.rt = false évite le chargement du module, donc le watchdog.
-      # Variante conservant le temps réel : rtprio via security.pam.loginLimits
-      # (groupe @audio) ou rtkit-daemon --rttime-usec-max=2000000.
-      extraConfig.client = {
-        "10-no-rt" = {
-          "context.properties" = {
-            "module.rt" = false;
+        # Crash immédiat de Mumble : libpipewire-module-rt, chargé par le
+        # client.conf de PipeWire pour les clients, passe par RTKit qui impose
+        # RLIMIT_RTTIME soft == hard == 200 ms ; un thread RT qui dépasse ce budget
+        # fait tuer tout le processus par le noyau (SIGKILL, sans log ni coredump).
+        # module.rt = false évite le chargement du module, donc le watchdog.
+        # Variante conservant le temps réel : rtprio via security.pam.loginLimits
+        # (groupe @audio) ou rtkit-daemon --rttime-usec-max=2000000.
+        client = {
+          "10-no-rt" = {
+            "context.properties" = {
+              "module.rt" = false;
+            };
           };
         };
       };

@@ -33,48 +33,50 @@
   config = {
     host.nixpkgs = "stable";
 
-    nixos.desktop = {
-      enable = true;
-      desktopEnvironment = {
-        plasma6.enable = true;
+    nixos = {
+      desktop = {
+        enable = true;
+        desktopEnvironment = {
+          plasma6.enable = true;
+        };
+        displayManager = {
+          defaultSession = "plasma";
+          sddm.enable = true;
+        };
+        windowManager = {
+          hyprland.enable = false;
+        };
       };
-      displayManager = {
-        defaultSession = "plasma";
-        sddm.enable = true;
+
+      hardware = {
+        intelcpu.enable = true;
+        intelgpu.enable = true;
       };
-      windowManager = {
-        hyprland.enable = false;
+
+      system = {
+        secureboot.enable = true;
+        boot.cachyos = true;
+        cloudmount.enable = true;
+
+        user.defaultuser = {
+          pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
+        };
+      };
+
+      userEnvironment = {
+        enable = true;
+        io.bluetooth.enable = true;
+      };
+
+      virtualisation = {
+        enable = true;
+        android.enable = true;
+        docker.enable = true;
+        vmware.enable = true;
+        waydroid.enable = true;
       };
     };
 
-    nixos.hardware = {
-      intelcpu.enable = true;
-      intelgpu.enable = true;
-    };
-
-    nixos.system = {
-      secureboot.enable = true;
-      boot.cachyos = true;
-
-      user.defaultuser = {
-        pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
-      };
-    };
-
-    nixos.userEnvironment = {
-      enable = true;
-      io.bluetooth.enable = true;
-    };
-
-    nixos.virtualisation = {
-      enable = true;
-      android.enable = true;
-      docker.enable = true;
-      vmware.enable = true;
-      waydroid.enable = true;
-    };
-
-    nixos.system.cloudmount.enable = true;
     sops.age.keyFile = "/root/.secrets/keys.txt";
   };
 }

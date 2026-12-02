@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -16,13 +21,16 @@
     programs.firefox = {
       enable = true;
       configPath = "${config.xdg.configHome}/mozilla/firefox";
-      package = (
-        pkgs.wrapFirefox (pkgs.firefox-unwrapped.override {
+      package = pkgs.wrapFirefox (
+        pkgs.firefox-unwrapped.override {
           pipewireSupport = true;
           alsaSupport = true;
-        }) { }
+        }
       );
-      languagePacks = [ "fr" "en-US" ];
+      languagePacks = [
+        "fr"
+        "en-US"
+      ];
       policies = {
         HardwareAcceleration = true;
         BlockAboutConfig = true;
@@ -58,7 +66,7 @@
           TopSites = false;
         };
         Homepage = {
-          Additional = [];
+          Additional = [ ];
           StartPage = "home";
         };
         NewTabPage = true;

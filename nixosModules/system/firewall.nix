@@ -12,7 +12,7 @@
 
       extraAllowedTCPPorts = lib.mkOption {
         type = lib.types.listOf lib.types.port;
-        default = [];
+        default = [ ];
         example = [
           80
           443
@@ -22,7 +22,7 @@
 
       extraAllowedUDPPorts = lib.mkOption {
         type = lib.types.listOf lib.types.port;
-        default = [];
+        default = [ ];
         example = [
           7777
         ];
@@ -36,12 +36,12 @@
       enable = true;
       allowPing = true;
 
-      allowedTCPPorts = [
-      ] ++ config.nixos.system.firewall.extraAllowedTCPPorts;
+      allowedTCPPorts = config.nixos.system.firewall.extraAllowedTCPPorts;
 
       allowedUDPPorts = [
         9 # Wake-on-LAN
-      ] ++ config.nixos.system.firewall.extraAllowedUDPPorts;
+      ]
+      ++ config.nixos.system.firewall.extraAllowedUDPPorts;
     };
   };
 }

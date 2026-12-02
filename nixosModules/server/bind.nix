@@ -244,18 +244,18 @@ in
   config = lib.mkIf cfg.enable {
     services.bind = {
       enable = true;
-      forwarders = cfg.forwarders;
+      inherit (cfg) forwarders;
       zones = map (zone: {
-        name = zone.name;
+        inherit (zone) name;
         master = true;
         file = mkZoneFile zone;
-        allowQuery = cfg.allowQuery;
+        inherit (cfg) allowQuery;
       }) cfg.zones
       ++ map (zone: {
         name = "${zone.prefix}.in-addr.arpa";
         master = true;
         file = mkReverseZone zone;
-        allowQuery = cfg.allowQuery;
+        inherit (cfg) allowQuery;
       }) cfg.reverseZones;
 
       extraOptions = ''

@@ -64,9 +64,9 @@
           "recycle:exclude_dir" = ".recycle";
         };
       } // builtins.listToAttrs (map (share: {
-        name = share.name;
+        inherit (share) name;
         value = {
-          path = share.path;
+          inherit (share) path;
           browseable = if share.browsable then "yes" else "no";
           "read only" = if share.readonly then "yes" else "no";
           "guest ok" = if share.guest then "yes" else "no";
@@ -77,7 +77,7 @@
         } // lib.optionalAttrs (share.writelist != null) {
           "write list" = share.writelist;
         } // lib.optionalAttrs (share.comment != null) {
-          comment = share.comment;
+          inherit (share) comment;
         };
       }) config.nixos.server.samba.shares);
     };

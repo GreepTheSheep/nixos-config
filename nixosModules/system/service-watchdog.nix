@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.nixos.system.serviceWatchdog;
@@ -43,7 +48,10 @@ in
       services = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        example = [ "smbd" "docker-nextcloud" ];
+        example = [
+          "smbd"
+          "docker-nextcloud"
+        ];
         description = "System services to watch. Started when not active.";
       };
 
@@ -64,40 +72,44 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    systemd.services.service-watchdog = lib.mkIf (cfg.services != [ ]) {
-      description = "Watchdog which starts inactive services";
-      path = with pkgs; [ systemd ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = mkCheckScript "service-watchdog" "${pkgs.systemd}/bin/systemctl";
+    systemd = {
+      services.service-watchdog = lib.mkIf (cfg.services != [ ]) {
+        description = "Watchdog which starts inactive services";
+        path = with pkgs; [ systemd ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = mkCheckScript "service-watchdog" "${pkgs.systemd}/bin/systemctl";
+        };
       };
-    };
 
-    systemd.timers.service-watchdog = lib.mkIf (cfg.services != [ ]) {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = cfg.interval;
-        Persistent = true;
+      timers.service-watchdog = lib.mkIf (cfg.services != [ ]) {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = cfg.interval;
+          Persistent = true;
+        };
+      };
+
+      user = {
+        services.service-watchdog = lib.mkIf (cfg.userServices != [ ]) {
+          description = "Watchdog which starts inactive user services";
+          path = with pkgs; [ systemd ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = mkUserCheckScript;
+          };
+        };
+
+        timers.service-watchdog = lib.mkIf (cfg.userServices != [ ]) {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = cfg.interval;
+            Persistent = true;
+          };
+        };
       };
     };
 
     users.users."${cfg.user}".linger = lib.mkIf (cfg.userServices != [ ]) true;
-
-    systemd.user.services.service-watchdog = lib.mkIf (cfg.userServices != [ ]) {
-      description = "Watchdog which starts inactive user services";
-      path = with pkgs; [ systemd ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = mkUserCheckScript;
-      };
-    };
-
-    systemd.user.timers.service-watchdog = lib.mkIf (cfg.userServices != [ ]) {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = cfg.interval;
-        Persistent = true;
-      };
-    };
   };
 }

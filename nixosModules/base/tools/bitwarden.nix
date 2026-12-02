@@ -23,7 +23,7 @@
       [
         bitwarden-cli
       ]
-      ++ lib.optionals (config.nixos.desktop.enable) [
+      ++ lib.optionals config.nixos.desktop.enable [
         bitwarden-desktop
         bitwarden-menu
       ];

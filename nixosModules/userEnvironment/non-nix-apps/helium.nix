@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   githubRepo = "imputnet/helium-linux";
@@ -22,7 +27,7 @@ in
     };
   };
 
-  config = lib.mkIf (config.nixos.userEnvironment.non-nix-apps.helium.enable) {
+  config = lib.mkIf config.nixos.userEnvironment.non-nix-apps.helium.enable {
     environment.systemPackages = [ heliumWrapper ];
 
     # Script d'activation : telecharge la derniere version de Helium a chaque rebuild

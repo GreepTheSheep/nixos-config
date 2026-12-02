@@ -37,26 +37,23 @@
 
     host.containers.enable = true;
 
-    nixos.desktop.enable = false;
-
-    nixos.hardware = {
-      amdcpu.enable = true;
-    };
-
-    nixos.system.user.defaultuser = {
-      pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
-    };
-
-    nixos.userEnvironment.enable = false;
-
-    nixos.virtualisation = {
-      enable = true;
-      docker.enable = true;
-    };
-
-    nixos.system.motd = {
-      enable = true;
-      content = builtins.readFile ./motd;
+    nixos = {
+      desktop.enable = false;
+      userEnvironment.enable = false;
+      hardware = {
+        amdcpu.enable = true;
+      };
+      system.user.defaultuser = {
+        pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
+      };
+      virtualisation = {
+        enable = true;
+        docker.enable = true;
+      };
+      system.motd = {
+        enable = true;
+        content = builtins.readFile ./motd;
+      };
     };
   };
 }

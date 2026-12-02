@@ -48,7 +48,7 @@
       };
 
       desktopEntries = {
-        code = lib.mkIf (config.homeManager.applications.development.vscode.enable) {
+        code = lib.mkIf config.homeManager.applications.development.vscode.enable {
           name = "Visual Studio Code";
           comment = "Code Editing. Redefined.";
           genericName = "Text Editor";
@@ -86,7 +86,7 @@
         };
 
         # Firefox
-        firefox = lib.mkIf (config.homeManager.applications.browser.firefox.enable) {
+        firefox = lib.mkIf config.homeManager.applications.browser.firefox.enable {
           name = "Firefox";
           comment = "Web Browser";
           genericName = "Web Browser";
@@ -182,7 +182,7 @@
             };
 
         # Backrest (opens http://backrest:9898)
-        backrest = lib.mkIf (osConfig.nixos.base.tools.backrest.enable) {
+        backrest = lib.mkIf osConfig.nixos.base.tools.backrest.enable {
           name = "Backrest";
           comment = "Utilitaire de sauvegardes avec Restic.";
           genericName = "Backup utility";
@@ -199,7 +199,7 @@
         };
 
         # Scrutiny (opens http://scrutiny:9899)
-        scrutiny = lib.mkIf (osConfig.nixos.base.tools.scrutiny.enable) {
+        scrutiny = lib.mkIf osConfig.nixos.base.tools.scrutiny.enable {
           name = "Scrutiny";
           comment = "Utilitaire de surveillance de disque.";
           genericName = "Disk Monitoring Tool";
@@ -216,7 +216,7 @@
         };
 
         # Sandbox (uses the vmVariant if it was built)
-        sandbox = lib.mkIf (osConfig.nixos.system.nixosvm.enable) {
+        sandbox = lib.mkIf osConfig.nixos.system.nixosvm.enable {
           name = "NixOS Sandbox";
           comment = "Bac à sable NixOS utilisant la même configuration.";
           genericName = "Bac à sable NixOS";
@@ -232,7 +232,7 @@
           };
         };
 
-        buildSandbox = lib.mkIf (osConfig.nixos.system.nixosvm.enable) {
+        buildSandbox = lib.mkIf osConfig.nixos.system.nixosvm.enable {
           name = "Build NixOS Sandbox";
           comment = "Construire le bac à sable NixOS utilisant la même configuration.";
           genericName = "Construire le bac à sable NixOS";

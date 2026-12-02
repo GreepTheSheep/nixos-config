@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.nixos = {
@@ -13,12 +18,14 @@
   };
 
   config = lib.mkIf config.nixos.hardware.intelcpu.enable {
-    boot.kernelParams = [
-      "intel_iommu=on"
-      "iommu=pt"
-    ];
-    boot.kernelModules = [ "kvm-intel" ];
-    boot.initrd.availableKernelModules = [ "snd-hda-intel" ];
+    boot = {
+      kernelParams = [
+        "intel_iommu=on"
+        "iommu=pt"
+      ];
+      kernelModules = [ "kvm-intel" ];
+      initrd.availableKernelModules = [ "snd-hda-intel" ];
+    };
 
     hardware = {
       enableAllFirmware = true; # unfree firmware drivers

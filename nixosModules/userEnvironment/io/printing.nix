@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
@@ -17,21 +22,26 @@
   };
 
   config = lib.mkIf config.nixos.userEnvironment.io.printing.enable {
-    services.printing = {
-      enable = true;
-      startWhenNeeded = true;
-      browsing = true;
-      openFirewall = false;
-      #drivers = with pkgs; [
-      #  cups-kyocera-ecosys-m2x35-40-p2x35-40dnw
-      #];
-    };
+    services = {
+      printing = {
+        enable = true;
+        startWhenNeeded = true;
+        browsing = true;
+        openFirewall = false;
+        #drivers = with pkgs; [
+        #  cups-kyocera-ecosys-m2x35-40-p2x35-40dnw
+        #];
+      };
 
-    services.avahi = {
-      enable = true;
-      nssmdns4 = true;
-      nssmdns6 = true;
-      openFirewall = true;
+      avahi = {
+        enable = true;
+        nssmdns4 = true;
+        nssmdns6 = true;
+        openFirewall = true;
+      };
+
+      udev.packages = [ pkgs.sane-airscan ];
+      ipp-usb.enable = true;
     };
 
     hardware.sane = {
@@ -45,10 +55,6 @@
         usb 0x04a9 0x2228
       '';
     };
-
-    services.udev.packages = [ pkgs.sane-airscan ];
-
-    services.ipp-usb.enable = true;
 
     users.users."${config.nixos.system.user.defaultuser.name}" = {
       extraGroups = [

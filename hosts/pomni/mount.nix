@@ -1,23 +1,28 @@
 _:
 
 {
-  fileSystems."/" =
-    { device = "/dev/mapper/cryptroot";
+  fileSystems = {
+    "/" = {
+      device = "/dev/mapper/cryptroot";
       fsType = "btrfs";
       options = [ "subvol=@" ];
     };
 
-  fileSystems."/home" =
-    { device = "/dev/mapper/cryptroot";
+    "/home" = {
+      device = "/dev/mapper/cryptroot";
       fsType = "btrfs";
       options = [ "subvol=@home" ];
     };
 
-  fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/2DE5-EA50";
+    "/boot" = {
+      device = "/dev/disk/by-uuid/2DE5-EA50";
       fsType = "vfat";
-      options = [ "fmask=0022" "dmask=0022" ];
+      options = [
+        "fmask=0022"
+        "dmask=0022"
+      ];
     };
+  };
 
   swapDevices = [
     {
@@ -36,6 +41,8 @@ _:
 
   # Hibernation — après install, récupérer l'offset avec:
   # sudo btrfs inspect-internal map-swapfile -r /swapfile
-  boot.resumeDevice = "/dev/disk/by-uuid/665ae564-7aed-4ba8-be31-b7653e850493";
-  boot.kernelParams = [ "resume_offset=4728064" ];
+  boot = {
+    resumeDevice = "/dev/disk/by-uuid/665ae564-7aed-4ba8-be31-b7653e850493";
+    kernelParams = [ "resume_offset=4728064" ];
+  };
 }

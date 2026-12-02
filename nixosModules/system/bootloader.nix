@@ -29,37 +29,41 @@
 
   config = lib.mkIf config.nixos.system.bootloader.enable {
 
-    boot.loader.efi.canTouchEfiVariables = true;
+    boot.loader = {
+      efi = {
+        canTouchEfiVariables = true;
+        efiSysMountPoint = "/boot/";
+      };
 
-    boot.loader.efi.efiSysMountPoint = "/boot/";
+      limine = {
+        enable = true;
+        efiSupport = true;
+        enableEditor = false;
+        maxGenerations = 32;
+        validateChecksums = true;
+        panicOnChecksumMismatch = true;
 
-    boot.loader.limine = {
-      enable = true;
-      efiSupport = true;
-      enableEditor = false;
-      maxGenerations = 32;
-      validateChecksums = true;
-      panicOnChecksumMismatch = true;
+        extraConfig = ''
+          timeout: ${toString config.nixos.system.bootloader.timeout}
+        ''
+        + config.nixos.system.bootloader.extraConfig;
 
-      extraConfig = ''
-        timeout: ${toString config.nixos.system.bootloader.timeout}
-      '' + config.nixos.system.bootloader.extraConfig;
+        extraEntries = config.nixos.system.bootloader.extraBootEntries + ''
+          /Reboot
+            protocol: reboot
 
-      extraEntries = config.nixos.system.bootloader.extraBootEntries + ''
-        /Reboot
-          protocol: reboot
+          /Power Off
+            protocol: poweroff
 
-        /Power Off
-          protocol: poweroff
+          /Firmware Setup
+            protocol: fwsetup
+        '';
 
-        /Firmware Setup
-          protocol: fwsetup
-      '';
-
-      style = {
-        wallpapers = [ "${../../wallpaper/greep_background_3840x1080.png}" ];
-        wallpaperStyle = "centered";
-        interface.helpHidden = true;
+        style = {
+          wallpapers = [ "${../../wallpaper/greep_background_3840x1080.png}" ];
+          wallpaperStyle = "centered";
+          interface.helpHidden = true;
+        };
       };
     };
   };

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -20,11 +25,14 @@
   };
 
   config = lib.mkIf config.homeManager.applications.editing.video.enable {
-    home.packages = with pkgs; [
-      kdePackages.kdenlive
-      #glaxnimate
-    ] ++ lib.optionals (config.homeManager.applications.editing.video.enableDavinciResolve) [
-      davinci-resolve
-    ];
+    home.packages =
+      with pkgs;
+      [
+        kdePackages.kdenlive
+        #glaxnimate
+      ]
+      ++ lib.optionals config.homeManager.applications.editing.video.enableDavinciResolve [
+        davinci-resolve
+      ];
   };
 }

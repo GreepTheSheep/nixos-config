@@ -37,59 +37,71 @@
   };
 
   config = lib.mkIf config.nixos.system.boot.enable {
-    boot.initrd.availableKernelModules = [ "sr_mod" ];
-    boot.kernelParams = [
-      "loglevel=3"
-      "udev.log-priority=3"
-      "vt.global_cursor_default=1"
-    ]
-    ++ lib.optionals config.nixos.desktop.enable [
-      "quiet"
-      "splash"
-    ];
-    boot.kernelModules = [
-      "fuse"
-    ];
-    boot.initrd.kernelModules = [ "dm-snapshot" ];
-    nixpkgs.overlays = lib.mkIf config.nixos.system.boot.cachyos [
-      inputs.nix-cachyos-kernel.overlays.pinned
-    ];
     nix.settings = lib.mkIf config.nixos.system.boot.cachyos {
       extra-substituters = [ "https://cache.lantian.pub/lantian" ];
       extra-trusted-public-keys = [
         "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
       ];
     };
-    boot.kernelPackages = config.nixos.system.boot.kernel;
-    boot.supportedFilesystems = [
-      "ntfs"
-      "ntfs-3g"
+
+    nixpkgs.overlays = lib.mkIf config.nixos.system.boot.cachyos [
+      inputs.nix-cachyos-kernel.overlays.pinned
     ];
+
+    boot = {
+      kernelPackages = config.nixos.system.boot.kernel;
+      plymouth.enable = lib.mkIf config.nixos.desktop.enable true;
+
+      initrd = {
+        availableKernelModules = [ "sr_mod" ];
+        kernelModules = [ "dm-snapshot" ];
+
+        systemd = {
+          storePaths = [ pkgs.kbd ];
+          services.numlock = {
+            description = "Enable NumLock on TTYs";
+            wantedBy = [ "initrd.target" ];
+            after = [ "systemd-vconsole-setup.service" ];
+            serviceConfig = {
+              Type = "oneshot";
+            };
+            script = ''
+              for tty in /dev/tty{1..6}; do
+                ${pkgs.kbd}/bin/setleds -D +num < $tty
+              done
+            '';
+          };
+        };
+      };
+
+      kernelModules = [
+        "fuse"
+      ];
+
+      kernelParams = [
+        "loglevel=3"
+        "udev.log-priority=3"
+        "vt.global_cursor_default=1"
+      ]
+      ++ lib.optionals config.nixos.desktop.enable [
+        "quiet"
+        "splash"
+      ];
+
+      supportedFilesystems = [
+        "ntfs"
+        "ntfs-3g"
+      ];
+    };
+
     environment.systemPackages = [ pkgs.ntfs3g ];
 
-    boot.plymouth.enable = lib.mkIf config.nixos.desktop.enable true;
-
-    services.fwupd.enable = true;
+    services = {
+      fwupd.enable = true;
+      acpid.enable = true;
+      udisks2.enable = true; # power managment events
+    };
 
     security.polkit.enable = true; # login for actions without root
-
-    services.acpid.enable = true;
-
-    services.udisks2.enable = true; # power managment events
-
-    boot.initrd.systemd.storePaths = [ pkgs.kbd ];
-    boot.initrd.systemd.services.numlock = {
-      description = "Enable NumLock on TTYs";
-      wantedBy = [ "initrd.target" ];
-      after = [ "systemd-vconsole-setup.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-      };
-      script = ''
-        for tty in /dev/tty{1..6}; do
-          ${pkgs.kbd}/bin/setleds -D +num < $tty
-        done
-      '';
-    };
   };
 }

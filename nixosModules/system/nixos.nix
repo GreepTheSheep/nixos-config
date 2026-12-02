@@ -27,7 +27,11 @@
   config = lib.mkIf config.nixos.system.nixos.enable {
     nixpkgs.config.allowUnfree = true;
 
-    programs.nix-ld.enable = true;
+    programs = {
+      nix-ld.enable = true;
+      command-not-found.enable = false;
+      nix-index.enable = true;
+    };
 
     system.autoUpgrade.enable = false;
 
@@ -70,9 +74,5 @@
       nix-prefetch
       nixos-generators
     ];
-
-    programs.command-not-found.enable = false;
-
-    programs.nix-index.enable = true;
   };
 }

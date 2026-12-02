@@ -30,7 +30,7 @@
       lib.optionals (!config.homeManager.applications.media.feishin.useUnstable) [
         nur.repos.Greep.feishin
       ]
-      ++ lib.optionals (config.homeManager.applications.media.feishin.useUnstable) [
+      ++ lib.optionals config.homeManager.applications.media.feishin.useUnstable [
         nur.repos.Greep.feishin-dev
       ];
   };
