@@ -7,6 +7,7 @@
     ./crowdsec.nix
     ./gitea.nix
     ./grafana.nix
+    ./jessie-dam-portfolio.nix
     ./privatebin.nix
     ./prometheus.nix
     ./uptime-kuma.nix
@@ -38,6 +39,7 @@
       crowdsec.enable = true;
       gitea.enable = true;
       grafana.enable = true;
+      jessie-dam-portfolio.enable = true;
       privatebin.enable = true;
       prometheus.enable = true;
       uptime-kuma.enable = true;
