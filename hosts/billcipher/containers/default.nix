@@ -10,6 +10,7 @@
     ./privatebin.nix
     ./prometheus.nix
     ./uptime-kuma.nix
+    ./vaultwarden.nix
     ./watchtower.nix
     ./wikijs.nix
   ];
@@ -40,6 +41,7 @@
       privatebin.enable = true;
       prometheus.enable = true;
       uptime-kuma.enable = true;
+      vaultwarden.enable = true;
       watchtower.enable = true;
       wikijs.enable = true;
     };
