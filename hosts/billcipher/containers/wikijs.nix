@@ -23,11 +23,11 @@
     in
     lib.mkIf config.host.containers.wikijs.enable {
       systemd.tmpfiles.rules = lib.mkMerge [
-        ([
+        [
           "d ${directory} 0755 ${user} users"
           "d ${directory}/config 0755 ${user} users"
           "d ${directory}/data 0755 ${user} users"
-        ])
+        ]
         (lib.mkIf config.host.containers.caddy.enable [
           "C+ ${caddySiteDirectory}/wikijs.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "wikijs.caddy" ''
             wiki.greep.fr {
