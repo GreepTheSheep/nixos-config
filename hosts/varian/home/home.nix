@@ -1,4 +1,4 @@
-{ lib, ... }:
+_:
 
 {
   # Hôte headless : aucune application desktop n'est installée.

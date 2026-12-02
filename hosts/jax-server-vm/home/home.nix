@@ -1,4 +1,4 @@
-{ lib, ... }:
+_:
 
 {
   homeManager.applications.enable = false;

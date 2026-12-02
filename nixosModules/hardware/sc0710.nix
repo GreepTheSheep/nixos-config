@@ -1,6 +1,6 @@
 # https://github.com/Nakildias/sc0710#nixos-flakes
 
-{ config, lib, pkgs, sc0710, ... }:
+{ config, lib, sc0710, ... }:
 
 {
   imports = [

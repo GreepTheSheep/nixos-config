@@ -95,9 +95,7 @@
 
   outputs =
     inputs@{
-      self,
       nixpkgs,
-      catppuccin,
       ...
     }:
     let

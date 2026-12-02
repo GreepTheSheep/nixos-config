@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 let
-  spectacleOverlay = self: super: {
+  spectacleOverlay = _self: super: {
     kdePackages = super.kdePackages // {
       spectacle = super.kdePackages.spectacle.overrideAttrs (oldAttrs: {
         nativeBuildInputs = oldAttrs.nativeBuildInputs or [ ] ++ [ super.makeWrapper ];

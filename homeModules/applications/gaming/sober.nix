@@ -1,4 +1,4 @@
-{ config, lib, nix-flatpak, ... }:
+{ config, lib, ... }:
 
 {
   options.homeManager = {
