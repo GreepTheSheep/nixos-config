@@ -22,6 +22,7 @@
         "varian"
         "jellyfin"
         "jellyfin-requests"
+        "radio"
         "immich"
         "cloud"
         "cdn"
