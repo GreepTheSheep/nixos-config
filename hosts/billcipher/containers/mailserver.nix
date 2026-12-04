@@ -53,6 +53,20 @@
         "docker/mailserver/srs-secret" = { };
       };
 
+      # Sur l'ancien VPS Debian il n'y avait pas de firewall, mais billcipher
+      # tourne avec nixos.system.firewall : sans ces ports, plus de courrier.
+      nixos.system.firewall = {
+        extraAllowedTCPPorts = [
+          25
+          110
+          143
+          465
+          587
+          993
+          995
+        ];
+      };
+
       sops.templates."mailserver.env".content = ''
         SRS_SECRET=${config.sops.placeholder."docker/mailserver/srs-secret"}
       '';

@@ -28,6 +28,46 @@
         ];
         description = "A list of extra allowed UDP ports.";
       };
+
+      # Plages from/to pour les services qui publient un intervalle et pas une
+      # liste de ports fixe (ex. les serveurs Trackmania spawnes par CMM).
+      extraAllowedTCPPortRanges = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              from = lib.mkOption { type = lib.types.port; };
+              to = lib.mkOption { type = lib.types.port; };
+            };
+          }
+        );
+        default = [ ];
+        example = [
+          {
+            from = 2350;
+            to = 2400;
+          }
+        ];
+        description = "A list of extra allowed TCP port ranges.";
+      };
+
+      extraAllowedUDPPortRanges = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              from = lib.mkOption { type = lib.types.port; };
+              to = lib.mkOption { type = lib.types.port; };
+            };
+          }
+        );
+        default = [ ];
+        example = [
+          {
+            from = 2350;
+            to = 2400;
+          }
+        ];
+        description = "A list of extra allowed UDP port ranges.";
+      };
     };
   };
 
@@ -42,6 +82,9 @@
         9 # Wake-on-LAN
       ]
       ++ config.nixos.system.firewall.extraAllowedUDPPorts;
+
+      allowedTCPPortRanges = config.nixos.system.firewall.extraAllowedTCPPortRanges;
+      allowedUDPPortRanges = config.nixos.system.firewall.extraAllowedUDPPortRanges;
     };
   };
 }
