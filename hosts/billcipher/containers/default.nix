@@ -8,6 +8,8 @@
     ./gitea.nix
     ./grafana.nix
     ./jessie-dam-portfolio.nix
+    ./mailserver.nix
+    ./n8n.nix
     ./privatebin.nix
     ./prometheus.nix
     ./uptime-kuma.nix
@@ -40,6 +42,8 @@
       gitea.enable = true;
       grafana.enable = true;
       jessie-dam-portfolio.enable = true;
+      mailserver.enable = true;
+      n8n.enable = true;
       privatebin.enable = true;
       prometheus.enable = true;
       uptime-kuma.enable = true;
