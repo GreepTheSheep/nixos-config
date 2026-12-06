@@ -66,14 +66,14 @@
       # etre rempli (CMM/ sous-dossier des maps du mode de jeu).
       systemd.tmpfiles.rules = [
         "d ${directory} 0755 ${user} users"
-        "d ${directory}/database 0755 ${user} users"
-        "d ${directory}/redis-prod 0755 ${user} users"
-        "d ${directory}/redis-staging 0755 ${user} users"
         "d ${prodDirectory} 0755 ${user} users"
+        "d ${directory}/data/mariadb 0755 ${user} users"
         "d ${prodDirectory}/logs 0755 ${user} users"
+        "d ${prodDirectory}/redis 0755 ${user} users"
         "d ${prodDirectory}/server-maps 0755 ${user} users"
         "d ${stagingDirectory} 0755 ${user} users"
         "d ${stagingDirectory}/logs 0755 ${user} users"
+        "d ${stagingDirectory}/redis 0755 ${user} users"
         "d ${stagingDirectory}/server-maps 0755 ${user} users"
       ];
 
@@ -165,7 +165,7 @@
             "yes"
           ];
           volumes = [
-            "${directory}/redis-prod:/data"
+            "${prodDirectory}/redis:/data"
           ];
           networks = [ network ];
         };
@@ -178,7 +178,7 @@
             "yes"
           ];
           volumes = [
-            "${directory}/redis-staging:/data"
+            "${stagingDirectory}/redis:/data"
           ];
           networks = [ network ];
         };
