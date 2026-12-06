@@ -27,7 +27,7 @@
       systemd.tmpfiles.rules = lib.mkMerge [
         [
           "d ${directory} 0755 ${user} users"
-          "d ${directory}/grafana-data 0755 ${user} users"
+          "d ${directory}/grafana-data 0755 472 users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
           "C+ ${caddySiteDirectory}/grafana.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "grafana.caddy" ''
