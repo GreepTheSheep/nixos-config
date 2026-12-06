@@ -135,7 +135,7 @@
             "--collation-server=utf8mb4_bin"
           ];
           volumes = [
-            "${directory}/database:/var/lib/mysql"
+            "${directory}/data/mariadb:/var/lib/mysql"
           ];
           networks = [ network ];
         };
