@@ -86,7 +86,8 @@
         };
         networks = [
           "caddy-bridge"
-        ];
+        ]
+        ++ lib.optional config.host.containers.mailserver.enable "mailserver";
         dependsOn = [
           "caddy"
         ];

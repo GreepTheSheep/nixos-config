@@ -16,14 +16,31 @@
     directory = "${config.users.users."${config.nixos.system.user.defaultuser.name}".home}/docker-containers/caddy";
   in lib.mkIf config.host.containers.caddy.enable
   {
-    sops.secrets = {
-      "docker/caddy/cloudflare-acme-dns-apikey" = {};
-      "gitea/registry-password" = {};
-    };
+    sops.secrets = lib.mkMerge [
+      {
+        "docker/caddy/cloudflare-acme-dns-apikey" = { };
+        "gitea/registry-password" = { };
+      }
+      (lib.mkIf config.host.containers.cmm.enable {
+        "docker/caddy/tm-cmm-db-htpasswd" = { };
+      })
+    ];
 
-    sops.templates."caddy-extraconf-cloudflare-acme".content = ''
-      acme_dns cloudflare ${config.sops.placeholder."docker/caddy/cloudflare-acme-dns-apikey"}
-    '';
+    sops.templates =
+      {
+        "caddy-extraconf-cloudflare-acme".content = ''
+          acme_dns cloudflare ${config.sops.placeholder."docker/caddy/cloudflare-acme-dns-apikey"}
+        '';
+      }
+      # Le hash htpasswd de phpMyAdmin reste en sops : le fichier importe la
+      # directive basic_auth complete, Caddy la resout au chargement du site.
+      // lib.optionalAttrs config.host.containers.cmm.enable {
+        "caddy-tm-cmm-db-auth".content = ''
+          basic_auth /* {
+            greep ${config.sops.placeholder."docker/caddy/tm-cmm-db-htpasswd"}
+          }
+        '';
+      };
 
     systemd.tmpfiles.rules = [
       "d ${directory} 0755 ${config.nixos.system.user.defaultuser.name} users"
@@ -68,7 +85,7 @@
             }
           ''}
 
-          ${lib.optionalString config.host.containers.uptime-kuma.enable ''
+          ${lib.optionalString config.host.containers.kuma.enable ''
             redir /kuma /kuma/
             handle_path /kuma/* {
               vars {
@@ -81,6 +98,20 @@
               #error 503 # Maintenance
 
               reverse_proxy uptime-kuma:3001 {
+                fail_duration 30s
+                unhealthy_status 503
+              }
+            }
+          ''}
+
+          ${lib.optionalString config.host.containers.cmm.enable ''
+            redir /cmm /tm-cmm-db/
+            handle_path /tm-cmm-db/* {
+              import /etc/caddy/config.d/tm-cmm-db-auth.caddy
+
+              #error 503 # Maintenance
+
+              reverse_proxy tm-cmm-phpmyadmin:80 {
                 fail_duration 30s
                 unhealthy_status 503
               }
@@ -104,7 +135,9 @@
           }
         }
       ''}"
-    ];
+    ]
+    ++ lib.optional config.host.containers.cmm.enable
+      "C+ ${directory}/extra-config/tm-cmm-db-auth.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${config.sops.templates."caddy-tm-cmm-db-auth".path}";
 
     systemd.services.create-caddy-bridge-network = {
       description = "Create caddy-bridge docker network";
