@@ -18,6 +18,21 @@
       example = true;
       description = "Enable Hermes Agent";
     };
+
+    enableKvm = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Pass /dev/kvm to the container, so QEMU inside it uses KVM instead of
+        falling back to TCG (a throwaway VM then boots in seconds instead of
+        about a minute of emulation).
+
+        Opt-in rather than auto-detected: `nixos-rebuild` evaluates the flake
+        in pure mode, where `builtins.pathExists "/dev/kvm"` silently answers
+        false, and `docker create --device=/dev/kvm` fails outright on a host
+        that has no KVM.
+      '';
+    };
   };
 
   config = lib.mkIf config.nixos.userEnvironment.hermes-agent.enable {
@@ -45,14 +60,10 @@
       container = lib.mkIf config.nixos.virtualisation.docker.enable {
         enable = true;
         hostUsers = [ config.nixos.system.user.defaultuser.name ];
-        # /dev/kvm exists on the host (the module is loaded) but Docker never
-        # passes it through, so QEMU inside the container falls back to TCG:
-        # a throwaway aarch64 VM then takes ~1 min to boot instead of seconds.
-        # Gated on the device: `docker create --device` fails outright on a
-        # host without KVM.
-        extraOptions = lib.optionals (builtins.pathExists "/dev/kvm") [
-          "--device=/dev/kvm"
-        ];
+        # QEMU inside the container is useless without the device: TCG boots a
+        # throwaway VM in ~1 min instead of seconds.
+        extraOptions = lib.optional config.nixos.userEnvironment.hermes-agent.enableKvm
+          "--device=/dev/kvm";
       };
       settings = {
         model.default = "deepseek-v4.1-flash:1017"; # Default Ollama model used from Ollama Cloud
@@ -154,9 +165,14 @@
     # the host node's ownership into the container and the entrypoint reuses
     # the same uid/gid, so giving the node to `hermes` makes KVM work on both
     # sides without making it world-writable.
-    services.udev.extraRules = lib.mkIf config.nixos.virtualisation.docker.enable ''
-      KERNEL=="kvm", SUBSYSTEM=="misc", OWNER="hermes", GROUP="hermes", MODE="0660"
-    '';
+    services.udev.extraRules = lib.mkIf
+      (
+        config.nixos.virtualisation.docker.enable
+        && config.nixos.userEnvironment.hermes-agent.enableKvm
+      )
+      ''
+        KERNEL=="kvm", SUBSYSTEM=="misc", OWNER="hermes", GROUP="hermes", MODE="0660"
+      '';
 
     users.users."hermes" = {
       extraGroups = lib.optionals config.nixos.virtualisation.docker.enable [

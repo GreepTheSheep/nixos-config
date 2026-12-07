@@ -17,6 +17,9 @@
 
   config = lib.mkIf config.host.hermes-agent.enable {
     nixos.userEnvironment.hermes-agent.enable = true;
+    # Throwaway VMs: kvm is available on the Pi, hand the device to the
+    # container so QEMU runs at native speed instead of emulating.
+    nixos.userEnvironment.hermes-agent.enableKvm = true;
 
     services.hermes-agent.settings = {
       webapp = {
