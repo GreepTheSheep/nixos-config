@@ -14,7 +14,10 @@
             type = "EF02";
           };
           ESP = {
-            size = "300M";
+            # 300M ne tenaient que cinq ou six noyaux (Limine garde 32
+            # générations, un noyau + initrd pèse une quarantaine de Mo).
+            # 1 Go sur un disque de 200 Go, c'est gratuit.
+            size = "1G";
             type = "EF00";
             content = {
               type = "filesystem";
