@@ -19,16 +19,6 @@
     ./wikijs.nix
   ];
 
-  options.host = {
-    containers = {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = false;
-        description = "Enable Docker containers for this host";
-      };
-    };
-  };
-
   config = lib.mkIf (config.host.containers.enable && config.nixos.virtualisation.docker.enable) {
     systemd.tmpfiles.rules = [
       "d ${

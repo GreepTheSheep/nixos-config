@@ -28,6 +28,17 @@
       default = "stable";
       description = "Nixpkgs channel to use for this host.";
     };
+
+    # Déclaré ici et pas dans ./containers/default.nix : la flake doit
+    # s'évaluer même quand ./containers est commenté (install du jour J,
+    # avant la restauration des volumes).
+    containers = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Enable Docker containers for this host";
+      };
+    };
   };
 
   config = {
