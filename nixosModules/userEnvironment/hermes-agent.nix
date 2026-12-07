@@ -45,6 +45,14 @@
       container = lib.mkIf config.nixos.virtualisation.docker.enable {
         enable = true;
         hostUsers = [ config.nixos.system.user.defaultuser.name ];
+        # /dev/kvm exists on the host (the module is loaded) but Docker never
+        # passes it through, so QEMU inside the container falls back to TCG:
+        # a throwaway aarch64 VM then takes ~1 min to boot instead of seconds.
+        # Gated on the device: `docker create --device` fails outright on a
+        # host without KVM.
+        extraOptions = lib.optionals (builtins.pathExists "/dev/kvm") [
+          "--device=/dev/kvm"
+        ];
       };
       settings = {
         model.default = "deepseek-v4.1-flash:1017"; # Default Ollama model used from Ollama Cloud
@@ -140,6 +148,15 @@
         }
       ))
     ];
+
+    # The gateway runs as the unprivileged `hermes` user, with no supplementary
+    # groups, so a root:kvm 0660 node would be unusable for it. Docker copies
+    # the host node's ownership into the container and the entrypoint reuses
+    # the same uid/gid, so giving the node to `hermes` makes KVM work on both
+    # sides without making it world-writable.
+    services.udev.extraRules = lib.mkIf config.nixos.virtualisation.docker.enable ''
+      KERNEL=="kvm", SUBSYSTEM=="misc", OWNER="hermes", GROUP="hermes", MODE="0660"
+    '';
 
     users.users."hermes" = {
       extraGroups = lib.optionals config.nixos.virtualisation.docker.enable [
