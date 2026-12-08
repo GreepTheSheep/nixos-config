@@ -1,6 +1,9 @@
 {
     "files.insertFinalNewline": false,
     "files.trimFinalNewlines": true,
+    "[yaml]": {
+        "editor.tabSize": 2
+    },
     "[nix]": {
         "editor.tabSize": 2,
         "editor.defaultFormatter": "jnoortheen.nix-ide",
