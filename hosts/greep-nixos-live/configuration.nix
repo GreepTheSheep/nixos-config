@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 {
   options.host = {
@@ -61,8 +61,12 @@
         spotify.enable = lib.mkForce false;
       };
 
-      system.user.defaultuser = {
-        pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
+      system = {
+        boot.kernel = pkgs.linuxPackages; # LTS Kernel
+
+        user.defaultuser = {
+          pass = "$6$wpoCAeUVymh0/wJ8$.T2bnLYhQXc8ReqvbPVaH89g9cVeHuQVKHaBTCgTdH0xP6oAdMNWs7R5vkatJClJYbfG1u9EnXr8ELv2fPC.3/";
+        };
       };
 
       virtualisation = {
