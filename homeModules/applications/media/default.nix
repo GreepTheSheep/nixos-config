@@ -33,7 +33,7 @@
       ffmpeg.enable = true;
       jellyfin.enable = true;
       mediaplayer.enable = true;
-      mixxx.enable = true;
+      mixxx.enable = lib.mkDefault false;
       mpv.enable = true;
       obs-studio.enable = true;
       pear-desktop.enable = true;
