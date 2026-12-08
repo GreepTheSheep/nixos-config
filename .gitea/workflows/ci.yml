@@ -62,5 +62,5 @@ jobs:
 
       - name: Build host
         run: >
-          nix eval --locked --raw
+          nix eval --raw
           ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath"
