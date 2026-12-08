@@ -32,14 +32,14 @@ jobs:
           mkdir -p ~/.config/nix
           echo "access-tokens = github.com=${{ secrets.GH_TOKEN }}" > ~/.config/nix/nix.conf
 
-      - name: Run deadnix
-        run: nix run nixpkgs#deadnix -- . --fail
+      - name: Check flake
+        run: nix flake check --no-build --all-systems -L
 
       - name: Run statix
         run: nix run nixpkgs#statix -- check .
 
-      - name: Check flake
-        run: nix flake check --no-build --all-systems -L
+      - name: Run deadnix
+        run: nix run nixpkgs#deadnix -- . --fail
 
       - name: List hosts
         id: list
