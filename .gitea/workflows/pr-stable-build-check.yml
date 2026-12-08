@@ -16,7 +16,6 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    id: lint
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -33,9 +32,7 @@ jobs:
         run: nix run nixpkgs#statix -- check .
 
   flake-check:
-    if: ${{ steps.lint.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    id: flake-check
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -49,9 +46,7 @@ jobs:
         run: nix flake check --locked --no-build --all-systems -L
 
   discover-hosts:
-    if: ${{ steps.flake-check.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    id: discover-hosts
     outputs:
       hosts: ${{ steps.list.outputs.hosts }}
     steps:
@@ -71,7 +66,6 @@ jobs:
           echo "hosts=$hosts" >> "$GITEA_OUTPUT"
 
   build-hosts:
-    if: ${{ steps.discover-hosts.conclusion == 'success' }}
     needs: discover-hosts
     runs-on: ubuntu-latest
     strategy:
