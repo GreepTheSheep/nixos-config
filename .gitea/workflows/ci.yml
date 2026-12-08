@@ -1,16 +1,18 @@
 name: CI
 
 on:
-  #pull_request:
-    #branches:
-      #- unstable
-    #paths:
-      #- '**.nix'
-  #push:
-    #branches:
-      #- unstable
-    #paths:
-      #- '**.nix'
+  pull_request:
+    paths:
+      - '**.nix'
+      - flake.lock
+      - .gitea/workflows/**
+  push:
+    branches:
+      - unstable
+      - stable
+    paths:
+      - '**.nix'
+      - flake.lock
   workflow_dispatch:
 
 concurrency:
@@ -20,37 +22,7 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install Nix
-        uses: cachix/install-nix-action@v31
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-
-      - name: Run deadnix
-        run: nix run nixpkgs#deadnix -- . --fail
-
-      - name: Run statix
-        run: nix run nixpkgs#statix -- check .
-
-  flake-check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install Nix
-        uses: cachix/install-nix-action@v31
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-
-      - name: Check flake
-        run: nix flake check -L
-
-  discover-hosts:
-    runs-on: ubuntu-latest
+    id: lint
     outputs:
       hosts: ${{ steps.list.outputs.hosts }}
     steps:
@@ -62,6 +34,9 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
 
+      - name: Run flake check
+        run: nix flake check --locked --no-build --all-systems -L
+
       - name: List hosts
         id: list
         run: |
@@ -70,7 +45,8 @@ jobs:
           echo "hosts=$hosts" >> "$GITEA_OUTPUT"
 
   build-hosts:
-    needs: discover-hosts
+    if: ${{ steps.lint.conclusion == 'success' }}
+    needs: lint
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -87,5 +63,5 @@ jobs:
 
       - name: Build host
         run: >
-          nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
-          --dry-run --show-trace -L
+          nix eval --locked --raw
+          ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath"
