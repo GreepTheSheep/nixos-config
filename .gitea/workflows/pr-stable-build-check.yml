@@ -1,4 +1,4 @@
-name: CI
+name: Full Build checks on PR to stable
 
 on:
   pull_request:
