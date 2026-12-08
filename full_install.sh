@@ -924,13 +924,6 @@ _:
 {
 ${swap_block}
 ${luks_block}
-
-  zramSwap = {
-    enable = true;
-    algorithm = "zstd";
-    memoryPercent = 50;
-    priority = 100;
-  };
 }
 EOF
         echo "  mount.nix généré."

@@ -27,17 +27,10 @@ _:
   swapDevices = [
     {
       device = "/swapfile";
-      size = 8192;
+      size = 16384;
       priority = 10;
     }
   ];
-
-  zramSwap = {
-    enable = true;
-    algorithm = "zstd";
-    memoryPercent = 50;
-    priority = 100;
-  };
 
   # Hibernation — après install, récupérer l'offset avec:
   # sudo btrfs inspect-internal map-swapfile -r /swapfile
