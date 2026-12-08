@@ -8,7 +8,7 @@
       jellyfin.enable = lib.mkForce false;
       mixxx.enable = lib.mkForce false;
       qbittorrent.enable = lib.mkForce false;
-      ytmdesktop.enable = lib.mkForce false;
+      pear-desktop.enable = lib.mkForce false;
     };
 
     sync.deskflow.enable = true;
