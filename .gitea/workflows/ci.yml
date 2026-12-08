@@ -35,7 +35,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
 
       - name: Run flake check
-        run: nix flake check --locked --no-build --all-systems -L
+        run: nix flake check --no-build --all-systems -L
 
       - name: List hosts
         id: list

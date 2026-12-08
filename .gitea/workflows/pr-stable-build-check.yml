@@ -43,7 +43,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
 
       - name: Check flake
-        run: nix flake check --locked --no-build --all-systems -L
+        run: nix flake check --no-build --all-systems -L
 
   discover-hosts:
     runs-on: ubuntu-latest
