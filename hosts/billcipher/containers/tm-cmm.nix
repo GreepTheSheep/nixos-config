@@ -84,41 +84,43 @@
         extraAllowedUDPPortRanges = [ config.host.containers.cmm.tmServerPortRange ];
       };
 
-      sops.secrets = {
-        "docker/tm-cmm/db-root-password" = { };
-        "docker/tm-cmm/db-password" = { };
-        "docker/tm-cmm/db-staging-password" = { };
-        "docker/tm-cmm/redis-password" = { };
-        "docker/tm-cmm/openplanet-secret" = { };
-        "docker/tm-cmm/dev-token" = { };
-        "docker/tm-cmm/tm-dev-account-id" = { };
-        "docker/tm-cmm/metrics-password" = { };
-        "docker/tm-cmm/registry-password" = { };
+      sops = {
+        secrets = {
+          "docker/tm-cmm/db-root-password" = { };
+          "docker/tm-cmm/db-password" = { };
+          "docker/tm-cmm/db-staging-password" = { };
+          "docker/tm-cmm/redis-password" = { };
+          "docker/tm-cmm/openplanet-secret" = { };
+          "docker/tm-cmm/dev-token" = { };
+          "docker/tm-cmm/tm-dev-account-id" = { };
+          "docker/tm-cmm/metrics-password" = { };
+          "docker/tm-cmm/registry-password" = { };
+        };
+
+        templates = {
+          "tm-cmm-db.env".content = ''
+            MYSQL_ROOT_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-root-password"}
+          '';
+          "tm-cmm-prod.env".content = ''
+            DB_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-password"}
+            REDIS_PASSWORD=${config.sops.placeholder."docker/tm-cmm/redis-password"}
+            OPENPLANET_SECRET=${config.sops.placeholder."docker/tm-cmm/openplanet-secret"}
+            DEV_TOKEN=${config.sops.placeholder."docker/tm-cmm/dev-token"}
+            TM_DEV_ACCOUNT_ID=${config.sops.placeholder."docker/tm-cmm/tm-dev-account-id"}
+            METRICS_PASS=${config.sops.placeholder."docker/tm-cmm/metrics-password"}
+            CONTROLLER_REGISTRY_PASS=${config.sops.placeholder."docker/tm-cmm/registry-password"}
+          '';
+          "tm-cmm-staging.env".content = ''
+            DB_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-staging-password"}
+            REDIS_PASSWORD=${config.sops.placeholder."docker/tm-cmm/redis-password"}
+            OPENPLANET_SECRET=${config.sops.placeholder."docker/tm-cmm/openplanet-secret"}
+            DEV_TOKEN=${config.sops.placeholder."docker/tm-cmm/dev-token"}
+            TM_DEV_ACCOUNT_ID=${config.sops.placeholder."docker/tm-cmm/tm-dev-account-id"}
+            METRICS_PASS=${config.sops.placeholder."docker/tm-cmm/metrics-password"}
+            CONTROLLER_REGISTRY_PASS=${config.sops.placeholder."docker/tm-cmm/registry-password"}
+          '';
+        };
       };
-
-      sops.templates."tm-cmm-db.env".content = ''
-        MYSQL_ROOT_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-root-password"}
-      '';
-
-      sops.templates."tm-cmm-prod.env".content = ''
-        DB_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-password"}
-        REDIS_PASSWORD=${config.sops.placeholder."docker/tm-cmm/redis-password"}
-        OPENPLANET_SECRET=${config.sops.placeholder."docker/tm-cmm/openplanet-secret"}
-        DEV_TOKEN=${config.sops.placeholder."docker/tm-cmm/dev-token"}
-        TM_DEV_ACCOUNT_ID=${config.sops.placeholder."docker/tm-cmm/tm-dev-account-id"}
-        METRICS_PASS=${config.sops.placeholder."docker/tm-cmm/metrics-password"}
-        CONTROLLER_REGISTRY_PASS=${config.sops.placeholder."docker/tm-cmm/registry-password"}
-      '';
-
-      sops.templates."tm-cmm-staging.env".content = ''
-        DB_PASSWORD=${config.sops.placeholder."docker/tm-cmm/db-staging-password"}
-        REDIS_PASSWORD=${config.sops.placeholder."docker/tm-cmm/redis-password"}
-        OPENPLANET_SECRET=${config.sops.placeholder."docker/tm-cmm/openplanet-secret"}
-        DEV_TOKEN=${config.sops.placeholder."docker/tm-cmm/dev-token"}
-        TM_DEV_ACCOUNT_ID=${config.sops.placeholder."docker/tm-cmm/tm-dev-account-id"}
-        METRICS_PASS=${config.sops.placeholder."docker/tm-cmm/metrics-password"}
-        CONTROLLER_REGISTRY_PASS=${config.sops.placeholder."docker/tm-cmm/registry-password"}
-      '';
 
       virtualisation.oci-containers.containers = {
         "tm-cmm-mariadb" = {

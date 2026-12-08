@@ -16,10 +16,20 @@
   };
 
   config = lib.mkIf config.host.hermes-agent.enable {
-    nixos.userEnvironment.hermes-agent.enable = true;
-    # Throwaway VMs: kvm is available on the Pi, hand the device to the
-    # container so QEMU runs at native speed instead of emulating.
-    nixos.userEnvironment.hermes-agent.enableKvm = true;
+    nixos = {
+      userEnvironment.hermes-agent = {
+        enable = true;
+        # Throwaway VMs: kvm is available on the Pi, hand the device to the
+        # container so QEMU runs at native speed instead of emulating.
+        enableKvm = true;
+      };
+
+      # We need to open port 9120 for Webapp & port 9119 for Dashboard
+      system.firewall.extraAllowedTCPPorts = [
+        9119
+        9120
+      ];
+    };
 
     services.hermes-agent.settings = {
       webapp = {
@@ -34,14 +44,6 @@
       gateway = {
         multiplex_profiles = true;
       };
-    };
-
-    # We need to open port 9120 for Webapp & port 9119 for Dashboard
-    nixos.system.firewall = {
-      extraAllowedTCPPorts = [
-        9119
-        9120
-      ];
     };
 
     host.hermes-agent = {
