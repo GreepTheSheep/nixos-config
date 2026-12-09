@@ -30,12 +30,8 @@
     host.containers = {
       backrest.enable = true;
       caddy.enable = true;
-<<<<<<< HEAD
       cmm.enable = true;
-||||||| parent of f98010e (Added cf-ddns)
-=======
       cfddns.enable = true;
->>>>>>> f98010e (Added cf-ddns)
       crowdsec.enable = true;
       gitea.enable = true;
       grafana.enable = true;
