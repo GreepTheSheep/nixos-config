@@ -8,6 +8,25 @@
 
 Use the `full_install.sh` script using `bash` in root or sudo
 
+## Installation on a VPS
+
+Use `vps_install.sh` from a machine with Nix, Git and SSH. The script drives
+`nixos-anywhere` over SSH to install a host that already exists in the flake.
+Commit and push your changes first: the script installs the selected Git branch,
+not the local working tree.
+
+Requirements:
+
+- the target must be a reachable x86_64 Linux VPS with `kexec` support
+- root access, or a user with passwordless sudo
+- the host must have a `disko.nix` and must not use LUKS or Secure Boot
+  (V1 limitation)
+
+The script performs a two-step installation: `kexec` + `disko`, then recovery of
+the real `hardware-configuration.nix`, then `nixos-install` + reboot. It also
+copies the previous SSH host keys, `/root/.secrets/keys.txt` and root
+`authorized_keys` before wiping the disk, so a fresh sops setup is not required.
+
 ## Live ISO
 
 See [this page](hosts/greep-nixos-live/README.md) for more informations about live environment.
