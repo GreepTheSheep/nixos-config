@@ -2,6 +2,10 @@ name: Full Build checks on PR to stable
 
 on:
   pull_request:
+    types:
+      - opened
+      - reopened
+      - edited
     branches:
       - stable
     paths:
