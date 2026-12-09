@@ -36,6 +36,27 @@ jobs:
           mkdir -p ~/.config/nix
           echo "access-tokens = github.com=${{ secrets.GH_TOKEN }}" > ~/.config/nix/nix.conf
 
+      - name: Lock hash
+        id: lock
+        run: echo "hash=$(sha256sum flake.lock | cut -d' ' -f1)" >> "$GITEA_OUTPUT"
+
+      - name: Restore Nix store and fetcher cache
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: |
+            /nix/store
+            ~/.cache/nix
+          key: nix-inputs-${{ steps.lock.outputs.hash }}
+          restore-keys: |
+            nix-inputs-
+
+      - name: Check Github quota
+        run: |
+          curl -sS -H "Authorization: Bearer ${{ secrets.GH_TOKEN }}" \
+            https://api.github.com/rate_limit | tee /tmp/rate-limit.json
+          grep -q '"remaining"' /tmp/rate-limit.json
+
       - name: Check flake
         run: nix flake check --no-build --all-systems -L
 
@@ -72,6 +93,27 @@ jobs:
         run: |
           mkdir -p ~/.config/nix
           echo "access-tokens = github.com=${{ secrets.GH_TOKEN }}" > ~/.config/nix/nix.conf
+
+      - name: Lock hash
+        id: lock
+        run: echo "hash=$(sha256sum flake.lock | cut -d' ' -f1)" >> "$GITEA_OUTPUT"
+
+      - name: Restore Nix store and fetcher cache
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: |
+            /nix/store
+            ~/.cache/nix
+          key: nix-inputs-${{ steps.lock.outputs.hash }}
+          restore-keys: |
+            nix-inputs-
+
+      - name: Check Github quota
+        run: |
+          curl -sS -H "Authorization: Bearer ${{ secrets.GH_TOKEN }}" \
+            https://api.github.com/rate_limit | tee /tmp/rate-limit.json
+          grep -q '"remaining"' /tmp/rate-limit.json
 
       - name: Build host
         run: >
