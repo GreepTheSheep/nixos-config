@@ -18,7 +18,5 @@
       shellIntegration.enableBashIntegration = true;
       #settings = {};
     };
-
-    #catppuccin.kitty.enable = lib.mkIf config.homeManager.theme.catppuccin.enable true;
   };
 }

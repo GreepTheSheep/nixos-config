@@ -4,10 +4,11 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nix-colors.url = "github:misterio77/nix-colors";
 
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel/release";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -19,11 +20,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    impermanence.url = "github:nix-community/impermanence";
-
-    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
-
-    catppuccin.url = "github:catppuccin/nix";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -58,9 +58,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    sc0710.url = "github:Nakildias/sc0710";
+    sc0710 = {
+      url = "github:Nakildias/sc0710";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent";
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Blocklists
     ads = {
@@ -116,13 +122,7 @@
               specialArgs = inputs;
             }).config.host.nixpkgs;
 
-          nixpkgsInput =
-            if nixpkgsChoice == "unstable" then
-              inputs.nixpkgs-unstable
-            else if nixpkgsChoice == "stable" then
-              inputs.nixpkgs-stable
-            else
-              nixpkgs;
+          nixpkgsInput = if nixpkgsChoice == "unstable" then inputs.nixpkgs-unstable else nixpkgs;
         in
         nixpkgsInput.lib.nixosSystem {
           inherit system;
@@ -146,7 +146,6 @@
               ]
             else
               [
-                #catppuccin.nixosModules.catppuccin
                 ./nixosModules/default.nix
                 ./hosts/${hostname}/default.nix
                 ./homeModules/homemanager.nix

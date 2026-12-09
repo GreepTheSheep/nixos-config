@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -44,7 +49,5 @@
         #  sidebar-mode = true;
       };
     };
-
-    #catppuccin.rofi.enable = lib.mkIf config.homeManager.theme.catppuccin.enable true;
   };
 }

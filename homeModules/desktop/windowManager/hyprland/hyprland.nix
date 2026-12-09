@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -226,7 +231,5 @@
         hyprlandPlugins.hyprgrass
       ];
     };
-
-    #catppuccin.hyprland.enable = lib.mkIf config.homeManager.theme.catppuccin.enable true;
   };
 }

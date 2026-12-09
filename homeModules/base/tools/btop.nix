@@ -1,4 +1,10 @@
-{ config, lib, pkgs, osConfig, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  osConfig,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -23,17 +29,19 @@
     programs.btop = {
       enable = true;
       package = lib.mkMerge [
-        (lib.mkIf config.homeManager.base.tools.btop.enableGPUSupport (lib.mkMerge [
-          (lib.mkIf osConfig.nixos.hardware.nvidiagpu.enable pkgs.btop-cuda)
-          (lib.mkIf (!osConfig.nixos.hardware.nvidiagpu.enable) (lib.mkMerge [
-            (lib.mkIf osConfig.nixos.hardware.amdgpu.enable pkgs.btop-rocm)
-            (lib.mkIf (!osConfig.nixos.hardware.amdgpu.enable) pkgs.btop)
-          ]))
-        ]))
+        (lib.mkIf config.homeManager.base.tools.btop.enableGPUSupport (
+          lib.mkMerge [
+            (lib.mkIf osConfig.nixos.hardware.nvidiagpu.enable pkgs.btop-cuda)
+            (lib.mkIf (!osConfig.nixos.hardware.nvidiagpu.enable) (
+              lib.mkMerge [
+                (lib.mkIf osConfig.nixos.hardware.amdgpu.enable pkgs.btop-rocm)
+                (lib.mkIf (!osConfig.nixos.hardware.amdgpu.enable) pkgs.btop)
+              ]
+            ))
+          ]
+        ))
         (lib.mkIf (!config.homeManager.base.tools.btop.enableGPUSupport) pkgs.btop)
       ];
     };
-
-    #catppuccin.btop.enable = lib.mkIf config.homeManager.theme.catppuccin.enable true;
   };
 }
