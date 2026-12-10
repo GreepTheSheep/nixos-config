@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 {
   options.host = {
@@ -49,6 +49,11 @@
       };
 
       system = {
+        boot = {
+          cachyos = true;
+          kernel = pkgs.cachyosKernels.linuxPackages-cachyos-server;
+        };
+
         nixos.garbageCollect = true;
         secureboot.enable = true;
 
