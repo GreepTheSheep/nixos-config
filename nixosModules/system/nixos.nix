@@ -44,7 +44,8 @@
         ];
         sandbox = true;
 
-        extra-substituters = [
+        substituters = [
+          "https://cache.nixos.org"
           "https://nix-community.cachix.org"
           "https://greep.cachix.org"
         ];
