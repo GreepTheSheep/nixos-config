@@ -16,6 +16,7 @@
     ./kdeconnect.nix
     ./samba-client.nix
     ./spotify.nix
+    ./wine.nix
   ];
 
   options.nixos = {
@@ -44,7 +45,8 @@
       hermes-agent.enable = lib.mkDefault false;
       kdeconnect.enable = true;
       samba-client.enable = true;
-      spotify.enable = true;
+      spotify.enable = lib.mkDefault false;
+      wine.enable = lib.mkDefault false;
     };
   };
 }

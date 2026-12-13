@@ -98,6 +98,8 @@
           bluetooth.enable = true;
           graphtablet.enable = true;
         };
+        spotify.enable = true;
+        wine.enable = true;
       };
 
       server = {
