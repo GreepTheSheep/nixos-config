@@ -108,8 +108,10 @@ in
         "1.1.1.1"
         "94.140.15.15"
         "1.0.0.1"
+        "2a10:50c0::ad1:ff"
         "2606:4700:4700::1111"
-        "2620:fe::fe"
+        "2a10:50c0::ad2:ff"
+        "2606:4700:4700::1001"
       ];
 
       # Échec plus rapide sur un résolveur injoignable au lieu d'attendre
