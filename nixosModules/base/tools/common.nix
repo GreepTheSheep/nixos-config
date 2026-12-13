@@ -37,9 +37,11 @@
       zstd
 
       # utils
+      coreutils
       progress
       parted
       gparted
+      screen
       wget
       curl
       perl
