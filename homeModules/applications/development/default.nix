@@ -15,6 +15,7 @@
     ./github-desktop.nix
     ./nixd.nix
     ./opencode.nix
+    ./rscode.nix
     ./virtualisation.nix
     ./vscode.nix
   ];
@@ -40,6 +41,7 @@
       github-desktop.enable = lib.mkIf config.homeManager.applications.flatpak.enable true;
       nixd.enable = true;
       opencode.enable = lib.mkDefault false;
+      rscode.enable = lib.mkDefault false;
       virtualisation.enable = lib.mkIf osConfig.nixos.virtualisation.kvm.enable true;
       vscode.enable = true;
     };

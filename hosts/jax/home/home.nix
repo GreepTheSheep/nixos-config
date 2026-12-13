@@ -13,6 +13,7 @@ _:
         claudecode.enable = true;
         diff.enable = true;
         opencode.enable = true;
+        rscode.enable = true;
       };
 
       media.feishin.useUnstable = true;
