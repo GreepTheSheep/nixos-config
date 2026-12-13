@@ -104,13 +104,13 @@ in
         "94.140.15.15"
         "1.0.0.1"
         "9.9.9.9"
-        "2a10:50c0::ad1:ff"
         "2606:4700:4700::1111"
-        "2a10:50c0::2:ff"
-        "2606:4700:4700::1001"
         "2620:fe::fe"
-        "2620:fe::9"
       ];
+
+      # Échec plus rapide sur un résolveur injoignable au lieu d'attendre
+      # 5 s x 2 tentatives par serveur (source des "i/o timeout" en build).
+      resolvconf.extraOptions = [ "options timeout:2 attempts:2" ];
     };
 
     users.users."${config.nixos.system.user.defaultuser.name}" = {
