@@ -19,6 +19,11 @@
         default = 5;
         description = "Durée en secondes si pas d'input avant de lancer la première entrée. (une valeur a 0 va sauter le choix de l'entrée)";
       };
+      maxGenerations = lib.mkOption {
+        type = lib.types.int;
+        default = 3;
+        description = "Nombre de générations conservées par Limine (noyaux/initrds copiés dans /boot).";
+      };
       extraConfig = lib.mkOption {
         type = lib.types.lines;
         default = "";
@@ -39,7 +44,7 @@
         enable = true;
         efiSupport = true;
         enableEditor = false;
-        maxGenerations = 32;
+        maxGenerations = config.nixos.system.bootloader.maxGenerations;
         validateChecksums = true;
         panicOnChecksumMismatch = true;
 
