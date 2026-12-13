@@ -3,6 +3,7 @@
 {
   imports = [
     ./bottles.nix
+    ./prism-download-manager.nix
     ./rpi-imager.nix
   ];
 
@@ -20,6 +21,7 @@
   config = lib.mkIf config.homeManager.applications.utils.enable {
     homeManager.applications.utils = {
       bottles.enable = true;
+      prism-download-manager.enable = true;
       rpi-imager.enable = lib.mkDefault false;
     };
   };
