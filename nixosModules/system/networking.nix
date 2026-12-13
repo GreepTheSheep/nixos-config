@@ -1,4 +1,9 @@
-{ config, lib, inputs, ... }:
+{
+  config,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   fetchBlocklist = name: inputs.${name};
@@ -103,7 +108,6 @@ in
         "1.1.1.1"
         "94.140.15.15"
         "1.0.0.1"
-        "9.9.9.9"
         "2606:4700:4700::1111"
         "2620:fe::fe"
       ];
