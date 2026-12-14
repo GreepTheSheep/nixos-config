@@ -38,7 +38,7 @@
           image = "lscr.io/linuxserver/wireguard";
           environment = {
             PUID = "1000";
-            GUID = "1000";
+            GUID = "100";
             TZ = "Europe/Paris";
           };
           volumes = [
@@ -69,9 +69,9 @@
             TZ = "Europe/Paris";
             WEBUI_PORT = "8686";
             PUID = "1000";
-            GUID = "1000";
+            GUID = "100";
           };
-          user = "1000:1000";
+          user = "1000:100";
           volumes = [
             "${directory}/qbittorrent-config:/config"
             "${downloadsDirectory}:/downloads"
@@ -89,9 +89,9 @@
           environment = {
             TZ = "Europe/Paris";
             PUID = "1000";
-            GUID = "1000";
+            GUID = "100";
           };
-          user = "1000:1000";
+          user = "1000:100";
           volumes = [
             "${directory}/xseed-config:/config"
             "${downloadsDirectory}:/downloads"

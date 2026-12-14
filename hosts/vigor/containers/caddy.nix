@@ -241,7 +241,7 @@
           passwordFile = config.sops.secrets."gitea/registry-password".path;
         };
         hostname = config.networking.hostName;
-        user = "1000:1000";
+        user = "1000:100";
         environment = {
           TZ = "Europe/Paris";
         };

@@ -32,10 +32,10 @@
           "${musicDirectory}:/downloads"
         ];
         networks = [ "caddy-bridge" ];
-        user = "1000:1000";
+        user = "1000:100";
         environment = {
           PUID = "1000";
-          GUID = "1000";
+          GUID = "100";
           TZ = "Europe/Paris";
         };
       };
