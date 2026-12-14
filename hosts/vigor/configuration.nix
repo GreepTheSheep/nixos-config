@@ -75,6 +75,7 @@
             "docker-caddy"
             "docker-cloudflare-ddns"
             "docker-crowdsec"
+            "docker-deemix"
             "docker-h5ai"
             "create-immich-network-network"
             "docker-immich-machine-learning"
@@ -82,6 +83,7 @@
             "docker-immich-postgres"
             "docker-immich"
             "docker-jellyfin"
+            "docker-jellyfin-webradio"
             "create-nextcloud-network-network"
             "docker-nextcloud-mariadb"
             "docker-nextcloud"
@@ -93,6 +95,7 @@
             "docker-seerr"
             "docker-tangled-discordbot"
             "docker-watchtower"
+            "docker-wireguard-server"
           ];
         };
 
