@@ -41,7 +41,6 @@ in
       ];
       extraCompatPackages = with pkgs; [
         steam-play-none
-        proton-ge-bin
       ];
       protontricks.enable = true;
       gamescopeSession.enable = true;
