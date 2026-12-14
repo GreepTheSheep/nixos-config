@@ -54,11 +54,11 @@
         "d ${directory}/sites 0755 ${config.nixos.system.user.defaultuser.name} users"
         "d ${directory}/extra-config 0755 ${config.nixos.system.user.defaultuser.name} users"
 
-        "L+ ${directory}/extra-config/cloudflare-acme.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
+        "C+ ${directory}/extra-config/cloudflare-acme.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
           config.sops.templates."caddy-extraconf-cloudflare-acme".path
         }"
 
-        "L+ ${directory}/sites/billcipher.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "billcipher.caddy" ''
+        "C+ ${directory}/sites/billcipher.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "billcipher.caddy" ''
           4.billcipher.greep.fr, 6.billcipher.greep.fr, billcipher.greep.fr {
             import error-handler
             ${lib.optionalString config.host.containers.backrest.enable ''
@@ -144,7 +144,7 @@
           }
         ''}"
       ]
-      ++ lib.optional config.host.containers.cmm.enable "L+ ${directory}/extra-config/tm-cmm-db-auth.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
+      ++ lib.optional config.host.containers.cmm.enable "C+ ${directory}/extra-config/tm-cmm-db-auth.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
         config.sops.templates."caddy-tm-cmm-db-auth".path
       }";
 

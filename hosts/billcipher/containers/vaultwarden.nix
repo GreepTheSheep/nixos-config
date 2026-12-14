@@ -30,7 +30,7 @@
           "d ${directory}/data 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/vaultwarden.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "vaultwarden.caddy" ''
+          "C+ ${caddySiteDirectory}/vaultwarden.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "vaultwarden.caddy" ''
             bw.greep.fr {
               import error-handler
 

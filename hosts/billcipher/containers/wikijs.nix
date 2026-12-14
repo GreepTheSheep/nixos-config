@@ -29,7 +29,7 @@
           "d ${directory}/data 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/wikijs.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "wikijs.caddy" ''
+          "C+ ${caddySiteDirectory}/wikijs.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "wikijs.caddy" ''
             wiki.greep.fr {
               route {
                 crowdsec

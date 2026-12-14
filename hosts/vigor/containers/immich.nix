@@ -39,7 +39,7 @@
           "d ${directory}/pgdata 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/immich.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "immich.caddy" ''
+          "C+ ${caddySiteDirectory}/immich.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "immich.caddy" ''
             immich.greep.fr {
               import error-handler
 

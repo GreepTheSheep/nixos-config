@@ -31,7 +31,7 @@
           "d ${directory}/database 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/gitea.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "gitea.caddy" ''
+          "C+ ${caddySiteDirectory}/gitea.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "gitea.caddy" ''
             git.greep.fr {
               route {
                 crowdsec
