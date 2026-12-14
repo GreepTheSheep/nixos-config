@@ -52,7 +52,9 @@
           "d ${directory} 0755 ${user} users"
           "d ${directory}/config 0755 ${user} users"
           "d ${directory}/cache 0755 ${user} users"
-          "f ${directory}/media-bar-list.txt 0755 ${user} users - home\n"
+          "C+ ${directory}/media-bar-list.txt 0755 ${user} users - ${pkgs.writeText "jellyfin-media-bar-list.txt" ''
+            home
+          ''}"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
           "L+ ${caddySiteDirectory}/jellyfin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "jellyfin.caddy" ''
