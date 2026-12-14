@@ -221,17 +221,34 @@
         ''}"
       ];
 
-      systemd.services.create-caddy-bridge-network = {
-        description = "Create caddy-bridge docker network";
-        after = [ "docker.service" ];
-        before = [ "docker-caddy.service" ];
-        wantedBy = [ "docker-caddy.service" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.docker}/bin/docker network create caddy-bridge || true'";
+      systemd.services = {
+        caddy-config-refresh = {
+          wantedBy = [ "multi-user.target" ];
+          before = [ "docker-caddy.service" ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            rm -f ${directory}/sites/*.caddy ${directory}/sites/layer4/*.caddy ${directory}/extra-config/*.caddy
+            ${config.systemd.package}/bin/systemd-tmpfiles --create --prefix ${directory}
+          '';
+        };
+
+        create-caddy-bridge-network = {
+          description = "Create caddy-bridge docker network";
+          after = [ "docker.service" ];
+          before = [ "docker-caddy.service" ];
+          wantedBy = [ "docker-caddy.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.docker}/bin/docker network create caddy-bridge || true'";
+          };
         };
       };
+
+      system.activationScripts.caddy-config-refresh = ''
+        rm -f ${directory}/sites/*.caddy ${directory}/sites/layer4/*.caddy ${directory}/extra-config/*.caddy
+        ${config.systemd.package}/bin/systemd-tmpfiles --create --prefix ${directory}
+      '';
 
       virtualisation.oci-containers.containers.caddy = {
         image = "git.greep.fr/greep/caddy";
