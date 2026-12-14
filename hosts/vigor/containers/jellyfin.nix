@@ -55,7 +55,7 @@
           "f ${directory}/media-bar-list.txt 0755 ${user} users - home\n"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "C+ ${caddySiteDirectory}/jellyfin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "jellyfin.caddy" ''
+          "L+ ${caddySiteDirectory}/jellyfin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "jellyfin.caddy" ''
             jellyfin.greep.fr {
               import error-handler
 
