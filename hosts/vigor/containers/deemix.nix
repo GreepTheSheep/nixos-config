@@ -32,7 +32,6 @@
           "${musicDirectory}:/downloads"
         ];
         networks = [ "caddy-bridge" ];
-        user = "1000:100";
         environment = {
           PUID = "1000";
           GUID = "100";
