@@ -248,6 +248,7 @@
       system.activationScripts.caddy-config-refresh = ''
         rm -f ${directory}/sites/*.caddy ${directory}/sites/layer4/*.caddy ${directory}/extra-config/*.caddy
         ${config.systemd.package}/bin/systemd-tmpfiles --create --prefix ${directory}
+        ${pkgs.docker}/bin/docker exec -w /etc/caddy caddy caddy reload
       '';
 
       virtualisation.oci-containers.containers.caddy = {
