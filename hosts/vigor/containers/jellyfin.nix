@@ -105,7 +105,7 @@
       ];
 
       sops.secrets = {
-        "gitea/registry-password" = { };
+        "github/registry-token" = { };
         "docker/jellyfin/music-radio-user" = { };
         "docker/jellyfin/music-radio-password" = { };
         "docker/jellyfin/music-radio-discordbot-token" = { };
@@ -162,9 +162,9 @@
         jellyfin-webradio = lib.mkIf config.host.containers.jellyfin.enableWebRadio {
           image = "ghcr.io/greepthesheep/jellyfin-webradio/jellyfin-webradio";
           login = {
-            registry = "git.greep.fr";
-            username = "greep";
-            passwordFile = config.sops.secrets."gitea/registry-password".path;
+            registry = "ghcr.io";
+            username = "greepthesheep";
+            passwordFile = config.sops.secrets."github/registry-token".path;
           };
           environment = {
             TZ = "Europe/Paris";
