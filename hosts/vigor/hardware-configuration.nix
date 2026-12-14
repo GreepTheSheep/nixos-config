@@ -23,7 +23,12 @@
       ];
     };
 
-    kernelModules = [ "kvm-amd" ];
+    kernelModules = [
+      "kvm-amd"
+      "ip_tables"
+      "iptable_nat"
+      "iptable_filter"
+    ];
     extraModulePackages = [ ];
   };
 
