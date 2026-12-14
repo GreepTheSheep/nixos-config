@@ -165,5 +165,15 @@
         e2fsprogs
       ];
     };
+
+    # Les binaires étrangers n'ont pas de wrapper wrapGAppsHook pour ajouter
+    # leurs schémas GSettings à XDG_DATA_DIRS. Sans eux, GTK/WebKitGTK part
+    # avec une typo/échelle dégénérée et les interfaces s'affichent sans style
+    # (ex: vodka-launcher). On fait donc ce que ferait le wrapper, à l'échelle
+    # de la session. Les listes sont concaténées aux profils par NixOS.
+    environment.sessionVariables.XDG_DATA_DIRS = [
+      "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+      "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+    ];
   };
 }
