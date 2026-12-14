@@ -77,7 +77,7 @@
               }
               header @primaryImages -Content-Disposition
 
-              basicauth /metrics* {
+              basic_auth /metrics* {
                 jellyfin $2a$14$kAfOmNHCCWefnuzdRX9UeeiRHmvcjDg3W8Ko0oSq6wnS6eix.zZ8O
               }
             }

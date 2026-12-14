@@ -146,7 +146,7 @@
             ${lib.optionalString config.host.containers.prometheus.enable ''
               redir /node-metrics /node-metrics/
               handle_path /node-metrics/* {
-                basicauth /* {
+                basic_auth /* {
                   vigor $2a$14$kAfOmNHCCWefnuzdRX9UeeiRHmvcjDg3W8Ko0oSq6wnS6eix.zZ8O
                 }
 
@@ -168,7 +168,7 @@
             ${lib.optionalString config.host.containers.prometheus.enableDgcmExporter ''
               redir /dgcm-metrics /dgcm-metrics/
               handle_path /dgcm-metrics/* {
-                basicauth /* {
+                basic_auth /* {
                   vigor $2a$14$kAfOmNHCCWefnuzdRX9UeeiRHmvcjDg3W8Ko0oSq6wnS6eix.zZ8O
                 }
 
