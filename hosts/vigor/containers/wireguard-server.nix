@@ -54,20 +54,26 @@
           INSECURE = "true";
           DISABLE_VERSION_CHECK = "true";
         };
-        ports = [
-          "51820:51820/udp"
-          "51821:51821/tcp"
-        ];
         extraOptions = [
           "--network=host"
           "--security-opt=no-new-privileges:true"
-          "--sysctl=net.ipv4.conf.all.src_valid_mark=1"
-          "--sysctl=net.ipv4.ip_forward=1"
         ];
         capabilities = {
           NET_ADMIN = true;
           SYS_MODULE = true;
         };
+      };
+
+      # wg-easy en --network=host : le firewall de l'hote s'applique, contrairement
+      # au mode bridge ou Docker publie ses propres regles.
+      boot.kernel.sysctl = {
+        "net.ipv4.ip_forward" = 1;
+        "net.ipv4.conf.all.src_valid_mark" = 1;
+      };
+
+      nixos.system.firewall = {
+        extraAllowedUDPPorts = [ 51820 ];
+        extraAllowedTCPPorts = [ 51821 ];
       };
     };
 }
