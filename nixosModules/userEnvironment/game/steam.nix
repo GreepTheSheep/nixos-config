@@ -5,6 +5,12 @@
   ...
 }:
 
+let
+  # proton-ge-bin ne peut pas entrer dans un environnement : sa sortie `out`
+  # n'est qu'un fichier texte et buildEnv refuse les fichiers. L'arborescence
+  # du compat tool est dans la sortie `steamcompattool`.
+  proton-ge = pkgs.proton-ge-bin;
+in
 {
   options.nixos = {
     userEnvironment.game.steam = {
@@ -46,5 +52,13 @@
     };
 
     hardware.steam-hardware.enable = true;
+
+    # Steam ne voit extraCompatPackages que via STEAM_EXTRA_COMPAT_TOOLS_PATHS,
+    # donc rien n'existe sur le disque. Un lien dans compatibilitytools.d rend
+    # GE-Proton visible aussi pour les lanceurs qui le cherchent sur le disque
+    # (VODKA, jeux non-Steam) et pour Steam lui-meme.
+    systemd.user.tmpfiles.rules = [
+      "L+ %h/.local/share/Steam/compatibilitytools.d/${proton-ge.version} - - - - ${proton-ge.steamcompattool}"
+    ];
   };
 }
