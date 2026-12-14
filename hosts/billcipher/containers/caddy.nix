@@ -23,28 +23,14 @@
       }/docker-containers/caddy";
     in
     lib.mkIf config.host.containers.caddy.enable {
-      sops.secrets = lib.mkMerge [
-        {
-          "docker/caddy/cloudflare-acme-dns-apikey" = { };
-          "gitea/registry-password" = { };
-        }
-        (lib.mkIf config.host.containers.cmm.enable {
-          "docker/caddy/tm-cmm-db-htpasswd" = { };
-        })
-      ];
+      sops.secrets = {
+        "docker/caddy/cloudflare-acme-dns-apikey" = { };
+        "gitea/registry-password" = { };
+      };
 
       sops.templates = {
         "caddy-extraconf-cloudflare-acme".content = ''
           acme_dns cloudflare ${config.sops.placeholder."docker/caddy/cloudflare-acme-dns-apikey"}
-        '';
-      }
-      # Le hash htpasswd de phpMyAdmin reste en sops : le fichier importe la
-      # directive basic_auth complete, Caddy la resout au chargement du site.
-      // lib.optionalAttrs config.host.containers.cmm.enable {
-        "caddy-tm-cmm-db-auth".content = ''
-          basic_auth /* {
-            greep ${config.sops.placeholder."docker/caddy/tm-cmm-db-htpasswd"}
-          }
         '';
       };
 
@@ -115,6 +101,9 @@
             ${lib.optionalString config.host.containers.cmm.enable ''
               redir /cmm /tm-cmm-db/
               handle_path /tm-cmm-db/* {
+              basic_auth /* {
+                greep $2a$14$p3wOSxQ5KItjh51zOSGkdOsmbtiNvo0R1Xd/8xkogknmg4liLKHCq
+              }
                 import /etc/caddy/config.d/tm-cmm-db-auth.caddy
 
                 #error 503 # Maintenance
@@ -143,10 +132,7 @@
             }
           }
         ''}"
-      ]
-      ++ lib.optional config.host.containers.cmm.enable "C+ ${directory}/extra-config/tm-cmm-db-auth.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
-        config.sops.templates."caddy-tm-cmm-db-auth".path
-      }";
+      ];
 
       systemd.services.create-caddy-bridge-network = {
         description = "Create caddy-bridge docker network";
