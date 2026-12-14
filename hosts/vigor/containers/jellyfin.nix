@@ -171,6 +171,7 @@
           environment = {
             TZ = "Europe/Paris";
             JELLYFIN_URL = "http://jellyfin:8096";
+            JELLYFIN_PUBLIC_URL = "https://jellyfin.greep.fr";
           };
           environmentFiles = [
             config.sops.templates."jellyfin-radio.env".path
@@ -180,9 +181,15 @@
 
         jellyfin-discordradio = lib.mkIf config.host.containers.jellyfin.enableDiscordRadio {
           image = "ghcr.io/greepthesheep/discord-jellyfin-radio/discord-jellyfin-radio";
+          login = {
+            registry = "ghcr.io";
+            username = "greepthesheep";
+            passwordFile = config.sops.secrets."github/registry-token".path;
+          };
           environment = {
             TZ = "Europe/Paris";
             JELLYFIN_URL = "http://jellyfin:8096";
+            JELLYFIN_PUBLIC_URL = "https://jellyfin.greep.fr";
             OWNER_ID = "330030648456642562";
             VOICE_CHANNEL = "826883497830252606";
           };
