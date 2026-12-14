@@ -32,7 +32,7 @@
       systemd.tmpfiles.rules = [
         "d ${directory} 0755 ${user} users"
         "d ${directory}/prometheus-data 0755 ${user} users"
-        "L+ ${directory}/prometheus-conf.yml 0755 ${user} users - ${
+        "C+ ${directory}/prometheus-conf.yml 0755 ${user} users - ${
           (pkgs.formats.yaml { }).generate "prometheus-conf.yml" {
             scrape_configs = [
               {

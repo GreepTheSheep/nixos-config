@@ -30,7 +30,7 @@
           "d ${directory}/grafana-data 0755 472 users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/grafana.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "grafana.caddy" ''
+          "C+ ${caddySiteDirectory}/grafana.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "grafana.caddy" ''
             grafana.greep.fr {
               route {
                 crowdsec

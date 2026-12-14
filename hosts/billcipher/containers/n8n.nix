@@ -31,7 +31,7 @@
           "d ${directory}/workflow-scratch 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "L+ ${caddySiteDirectory}/n8n.caddy 0755 ${user} users - ${pkgs.writeText "n8n.caddy" ''
+          "C+ ${caddySiteDirectory}/n8n.caddy 0755 ${user} users - ${pkgs.writeText "n8n.caddy" ''
             n8n.greep.fr {
               import error-handler
               import hsts
