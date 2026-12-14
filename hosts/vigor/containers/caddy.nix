@@ -92,6 +92,10 @@
             ${lib.optionalString config.host.containers.deemix.enable ''
               redir /deemix /deemix/
               handle_path /deemix/* {
+                basic_auth /* {
+                  greep $2a$14$X49f8COkyOd76hPzQenzjeyGftOV.gnugkcpjfZmGFMHwtA7HbjUS
+                }
+
                 vars {
                   websiteName "Deemix"
                 }
