@@ -91,7 +91,7 @@
 
             ${lib.optionalString config.host.containers.deemix.enable ''
               redir /deemix /deemix/
-              handle /deemix/* {
+              handle_path /deemix/* {
                 vars {
                   websiteName "Deemix"
                 }
