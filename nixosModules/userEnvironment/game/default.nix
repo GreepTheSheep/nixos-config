@@ -5,8 +5,8 @@
     ./gamemode.nix
     ./gamescope.nix
     ./osu.nix
-    ./proton-umu.nix
     ./steam.nix
+    ./umu-launcher.nix
     ./vr.nix
   ];
 
@@ -26,8 +26,8 @@
       gamemode.enable = true;
       gamescope.enable = true;
       osu.enable = lib.mkDefault false;
-      umu-launcher.enable = true;
       steam.enable = true;
+      umu-launcher.enable = true;
       vr.enable = lib.mkDefault false;
     };
   };
