@@ -38,11 +38,11 @@
         "d ${directory}/sites 0755 ${config.nixos.system.user.defaultuser.name} users"
         "d ${directory}/extra-config 0755 ${config.nixos.system.user.defaultuser.name} users"
 
-        "C+ ${directory}/extra-config/cloudflare-acme.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
+        "L+ ${directory}/extra-config/cloudflare-acme.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${
           config.sops.templates."caddy-extraconf-cloudflare-acme".path
         }"
 
-        "C+ ${directory}/sites/vigor.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "vigor.caddy" ''
+        "L+ ${directory}/sites/vigor.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "vigor.caddy" ''
           4.vigor.greep.fr, 6.vigor.greep.fr, vigor.greep.fr {
             import error-handler
             ${lib.optionalString config.host.containers.arr.enable ''
@@ -195,7 +195,7 @@
           }
         ''}"
 
-        "C+ ${directory}/sites/varian.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "varian.caddy" ''
+        "L+ ${directory}/sites/varian.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "varian.caddy" ''
           4.varian.greep.fr, 6.varian.greep.fr, varian.greep.fr {
             import error-handler
             handle / {
@@ -206,7 +206,7 @@
           }
         ''}"
 
-        "C+ ${directory}/sites/hermes.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "hermes.caddy" ''
+        "L+ ${directory}/sites/hermes.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "hermes.caddy" ''
           hermes.greep.fr {
             import error-handler
             vars {

@@ -28,7 +28,7 @@
         [
           "d ${directory} 0755 ${user} users"
           "d ${directory}/data 0677 ${user} users"
-          "C+ ${directory}/conf.php 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "privatebin-conf.php" ''
+          "L+ ${directory}/conf.php 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "privatebin-conf.php" ''
             [main]
             basepath = "https://pb.greep.fr/"
             discussion = false
@@ -71,7 +71,7 @@
           ''}"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "C+ ${caddySiteDirectory}/privatebin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "privatebin.caddy" ''
+          "L+ ${caddySiteDirectory}/privatebin.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "privatebin.caddy" ''
             pb.greep.fr {
               route {
                 crowdsec

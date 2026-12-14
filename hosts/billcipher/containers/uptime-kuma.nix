@@ -30,7 +30,7 @@
           "d ${directory}/kuma-data 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "C+ ${caddySiteDirectory}/uptime-kuma-greep.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "uptime-kuma-greep.caddy" ''
+          "L+ ${caddySiteDirectory}/uptime-kuma-greep.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "uptime-kuma-greep.caddy" ''
             status.greep.fr {
               route {
                 crowdsec

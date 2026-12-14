@@ -37,7 +37,7 @@
           "d ${directory}/database 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "C+ ${caddySiteDirectory}/nextcloud.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "nextcloud.caddy" ''
+          "L+ ${caddySiteDirectory}/nextcloud.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "nextcloud.caddy" ''
             cloud.greep.fr {
               import error-handler
 

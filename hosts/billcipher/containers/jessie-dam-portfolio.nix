@@ -35,12 +35,12 @@
       systemd.tmpfiles.rules = lib.mkMerge [
         [
           "d ${directory} 0755 ${user} users"
-          "C+ ${directory}/php_conf_custom.ini 0755 ${user} users - ${phpConfig}"
+          "L+ ${directory}/php_conf_custom.ini 0755 ${user} users - ${phpConfig}"
           "d ${directory}/db 0755 ${user} users"
           "d ${directory}/wordpress 0755 ${user} users"
         ]
         (lib.mkIf config.host.containers.caddy.enable [
-          "C+ ${caddySiteDirectory}/jessie-dam.caddy 0755 ${user} users - ${pkgs.writeText "jessie-dam.caddy" ''
+          "L+ ${caddySiteDirectory}/jessie-dam.caddy 0755 ${user} users - ${pkgs.writeText "jessie-dam.caddy" ''
             jessie-dam.fr {
               route {
                 crowdsec
