@@ -31,6 +31,11 @@
   };
 
   config = {
+    boot.kernelModules = [
+      "ip_tables"
+      "iptable_nat"
+      "iptable_filter"
+    ];
     host.containers.enable = true;
 
     nixos = {
