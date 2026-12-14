@@ -84,6 +84,7 @@
             "docker-immich"
             "docker-jellyfin"
             "docker-jellyfin-webradio"
+            "docker-jellyfin-discordradio"
             "create-nextcloud-network-network"
             "docker-nextcloud-mariadb"
             "docker-nextcloud"
