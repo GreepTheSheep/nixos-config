@@ -47,6 +47,7 @@
       network = "tm-cmm-master-stack";
       prodDirectory = "${directory}/data/prod";
       stagingDirectory = "${directory}/data/staging";
+      caddySiteDirectory = "${home}/docker-containers/caddy/sites";
     in
     lib.mkIf config.host.containers.cmm.enable {
       systemd.services.create-tm-cmm-network = {
@@ -64,17 +65,72 @@
       # Les maps sont bind-montees dans les conteneurs Trackmania a partir du
       # chemin hote TM_MAPS_PATH, donc le repertoire doit exister sur l'hote et
       # etre rempli (CMM/ sous-dossier des maps du mode de jeu).
-      systemd.tmpfiles.rules = [
-        "d ${directory} 0755 ${user} users"
-        "d ${prodDirectory} 0755 ${user} users"
-        "d ${directory}/data/mariadb 0755 ${user} users"
-        "d ${prodDirectory}/logs 0755 ${user} users"
-        "d ${prodDirectory}/redis 0755 ${user} users"
-        "d ${prodDirectory}/server-maps 0755 ${user} users"
-        "d ${stagingDirectory} 0755 ${user} users"
-        "d ${stagingDirectory}/logs 0755 ${user} users"
-        "d ${stagingDirectory}/redis 0755 ${user} users"
-        "d ${stagingDirectory}/server-maps 0755 ${user} users"
+      systemd.tmpfiles.rules = lib.mkMerge [
+        [
+          "d ${directory} 0755 ${user} users"
+          "d ${prodDirectory} 0755 ${user} users"
+          "d ${directory}/data/mariadb 0755 ${user} users"
+          "d ${prodDirectory}/logs 0755 ${user} users"
+          "d ${prodDirectory}/redis 0755 ${user} users"
+          "d ${prodDirectory}/server-maps 0755 ${user} users"
+          "d ${stagingDirectory} 0755 ${user} users"
+          "d ${stagingDirectory}/logs 0755 ${user} users"
+          "d ${stagingDirectory}/redis 0755 ${user} users"
+          "d ${stagingDirectory}/server-maps 0755 ${user} users"
+        ]
+        (lib.mkIf config.host.containers.caddy.enable [
+          "C+ ${caddySiteDirectory}/tm-cmm.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "tm-cmm.caddy" ''
+            trackmaniacommunitymatchmaking.com {
+              redir https://openplanet.dev/plugin/cmm
+            }
+
+            staging.trackmaniacommunitymatchmaking.com {
+              route {
+                crowdsec
+              }
+
+              import hsts
+
+              reverse_proxy tm-cmm-server-staging:3000
+            }
+
+            prod.trackmaniacommunitymatchmaking.com {
+              route {
+                crowdsec
+              }
+
+              import hsts
+
+              reverse_proxy tm-cmm-server-production:3000
+            }
+          ''}"
+
+          "C+ ${caddySiteDirectory}/layer4/tm-cmm.caddy 0755 ${config.nixos.system.user.defaultuser.name} users - ${pkgs.writeText "layer4-tm-cmm.caddy" ''
+            @cmm-staging tls sni staging.trackmaniacommunitymatchmaking.com
+            route @cmm-staging {
+              tls {
+                connection_policy {
+                  alpn http/1.1
+                }
+              }
+              proxy tm-cmm-server-staging:3000 {
+                proxy_protocol v1
+              }
+            }
+
+            @cmm-prod tls sni prod.trackmaniacommunitymatchmaking.com
+            route @cmm-prod {
+              tls {
+                connection_policy {
+                  alpn http/1.1
+                }
+              }
+              proxy tm-cmm-server-production:3000 {
+                proxy_protocol v1
+              }
+            }
+          ''}"
+        ])
       ];
 
       # Le firewall doit couvrir la plage : sans elle, les joueurs ne peuvent
