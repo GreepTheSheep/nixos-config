@@ -101,9 +101,9 @@
             ${lib.optionalString config.host.containers.cmm.enable ''
               redir /cmm /tm-cmm-db/
               handle_path /tm-cmm-db/* {
-              basic_auth /* {
-                greep $2a$14$p3wOSxQ5KItjh51zOSGkdOsmbtiNvo0R1Xd/8xkogknmg4liLKHCq
-              }
+                basic_auth /* {
+                  greep $2a$14$p3wOSxQ5KItjh51zOSGkdOsmbtiNvo0R1Xd/8xkogknmg4liLKHCq
+                }
                 import /etc/caddy/config.d/tm-cmm-db-auth.caddy
 
                 #error 503 # Maintenance
@@ -134,17 +134,35 @@
         ''}"
       ];
 
-      systemd.services.create-caddy-bridge-network = {
-        description = "Create caddy-bridge docker network";
-        after = [ "docker.service" ];
-        before = [ "docker-caddy.service" ];
-        wantedBy = [ "docker-caddy.service" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.docker}/bin/docker network create caddy-bridge || true'";
+      systemd.services = {
+        caddy-config-refresh = {
+          wantedBy = [ "multi-user.target" ];
+          before = [ "docker-caddy.service" ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            rm -f ${directory}/sites/*.caddy ${directory}/sites/layer4/*.caddy ${directory}/extra-config/*.caddy
+            ${config.systemd.package}/bin/systemd-tmpfiles --create --prefix ${directory}
+          '';
+        };
+
+        create-caddy-bridge-network = {
+          description = "Create caddy-bridge docker network";
+          after = [ "docker.service" ];
+          before = [ "docker-caddy.service" ];
+          wantedBy = [ "docker-caddy.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.docker}/bin/docker network create caddy-bridge || true'";
+          };
         };
       };
+
+      system.activationScripts.caddy-config-refresh = ''
+        rm -f ${directory}/sites/*.caddy ${directory}/sites/layer4/*.caddy ${directory}/extra-config/*.caddy
+        ${config.systemd.package}/bin/systemd-tmpfiles --create --prefix ${directory}
+        ${pkgs.docker}/bin/docker exec -w /etc/caddy caddy caddy reload
+      '';
 
       virtualisation.oci-containers.containers.caddy = {
         image = "git.greep.fr/greep/caddy";
@@ -156,6 +174,7 @@
         hostname = config.networking.hostName;
         ports = [
           "80:80"
+          "80:80/udp"
           "443:443"
           "443:443/udp"
         ];
@@ -175,7 +194,10 @@
           80
           443
         ];
-        extraAllowedUDPPorts = [ 443 ];
+        extraAllowedUDPPorts = [
+          80
+          443
+        ];
       };
     };
 }
