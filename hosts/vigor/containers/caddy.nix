@@ -269,6 +269,7 @@
         };
         ports = [
           "80:80"
+          "80:80/udp"
           "443:443"
           "443:443/udp"
         ];
@@ -288,7 +289,10 @@
           80
           443
         ];
-        extraAllowedUDPPorts = [ 443 ];
+        extraAllowedUDPPorts = [
+          80
+          443
+        ];
       };
     };
 }
