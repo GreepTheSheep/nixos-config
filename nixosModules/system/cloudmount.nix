@@ -46,7 +46,9 @@
         "d /mnt/cloud 0755 ${config.nixos.system.user.defaultuser.name} users -"
       ];
 
-      # Unité de montage systemd qui se monte/démonte automatiquement avec le réseau
+      # Unité de montage : pas de wantedBy, elle n'est démarrée qu'à la demande
+      # par l'automount (mnt-cloud.automount). Un démarrage au boot/switch
+      # échouerait si le serveur est injoignable.
       mounts = [
         {
           description = "Nextcloud WebDAV Mount";
@@ -55,21 +57,19 @@
           }/remote.php/webdav/";
           where = "/mnt/cloud";
           type = "davfs";
-          options = "rw,uid=1000,gid=1000,_netdev,noauto,x-systemd.automount,x-systemd.idle-timeout=60";
-
-          # Monte uniquement quand le réseau est disponible
-          wantedBy = [ "remote-fs.target" ];
-          after = [ "network-online.target" ];
-          requires = [ "network-online.target" ];
+          options = "rw,uid=1000,gid=1000";
         }
       ];
 
-      # Automount pour monter à la demande
+      # Automount pour monter à la demande, avec démontage après 60 s d'inactivité
       automounts = [
         {
           description = "Nextcloud WebDAV Automount";
           where = "/mnt/cloud";
           wantedBy = [ "multi-user.target" ];
+          automountConfig = {
+            TimeoutIdleSec = "60s";
+          };
         }
       ];
     };
