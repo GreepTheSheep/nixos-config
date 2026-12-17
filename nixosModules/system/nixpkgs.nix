@@ -77,6 +77,25 @@
               '';
             };
         })
+
+        (self: super: {
+          # Discord 1.0.171+ needs these in build_info.json to find its
+          # staged modules when updates are disabled.
+          # https://github.com/NixOS/nixpkgs/issues/587050
+          discord = super.discord.override {
+            unwrappedDiscord = super.discord.unwrappedDiscord.overrideAttrs (old: {
+              nativeBuildInputs = old.nativeBuildInputs ++ [ self.jq ];
+              postInstall = (old.postInstall or "") + ''
+                for app in $out/opt/*/; do
+                  jq --arg root "''${app}modules" \
+                    '. + { disableUpdater: true, localModulesRoot: $root }' \
+                    "$app/resources/build_info.json" > build_info.json
+                  install -m444 build_info.json "$app/resources/build_info.json"
+                done
+              '';
+            });
+          };
+        })
       ];
     };
   };
