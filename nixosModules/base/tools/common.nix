@@ -40,6 +40,7 @@
 
         # utils
         coreutils
+        toybox
         parted
         screen
         wget
