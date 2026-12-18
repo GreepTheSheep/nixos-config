@@ -56,8 +56,11 @@ in
     # donc rien n'existe sur le disque. Un lien dans compatibilitytools.d rend
     # GE-Proton visible aussi pour les lanceurs qui le cherchent sur le disque
     # (VODKA, jeux non-Steam) et pour Steam lui-meme.
+    # Le nom du lien est volontairement stable : Steam affiche deja
+    # `display_name = "GE-Proton"`, et un nom versionne laissait un ancien
+    # lien (GE-Proton11-12) apres chaque mise a jour.
     systemd.user.tmpfiles.rules = [
-      "L+ %h/.local/share/Steam/compatibilitytools.d/${proton-ge.version} - - - - ${proton-ge.steamcompattool}"
+      "L+ %h/.local/share/Steam/compatibilitytools.d/GE-Proton - - - - ${proton-ge.steamcompattool}"
     ];
   };
 }
