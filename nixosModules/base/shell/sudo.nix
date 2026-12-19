@@ -29,6 +29,10 @@
               command = "/run/current-system/sw/bin/nixos-rebuild";
               options = [ "NOPASSWD" ];
             }
+            {
+              command = "/run/current-system/sw/bin/nh";
+              options = [ "NOPASSWD" ];
+            }
           ]
           ++ lib.optionals config.nixos.system.nixosvm.enable [
             {
