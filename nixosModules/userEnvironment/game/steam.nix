@@ -62,5 +62,10 @@ in
     systemd.user.tmpfiles.rules = [
       "L+ %h/.local/share/Steam/compatibilitytools.d/GE-Proton - - - - ${proton-ge.steamcompattool}"
     ];
+
+    # Inclure SGDBoop, qui permet d'avoir l'intégration avec SteamGridDB
+    environment.defaultPackages = with pkgs; [
+      sgdboop
+    ];
   };
 }
