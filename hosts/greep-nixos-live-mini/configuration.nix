@@ -59,6 +59,7 @@
       btrfs-progs
       dosfstools
       util-linux
+      fastfetch # bonus
 
       # Commande nixosinstall : lance full_install.sh (avec sudo si besoin).
       (writeShellScriptBin "nixosinstall" ''
