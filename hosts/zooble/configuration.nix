@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ lib, ... }:
 
 {
   options.host = {
@@ -58,9 +58,7 @@
 
       system = {
         secureboot.enable = false;
-        cloudmount.enable = true;
-
-        bootloader.timeout = 2;
+        # cloudmount.enable = true;
 
         nixos.garbageCollect = true;
 
@@ -74,10 +72,9 @@
         io.bluetooth.enable = true;
 
         game = {
-          # Passe 2 : Jovian fournit le paquet Steam patché (package reste
-          # null) et sa propre session Game Mode / gamescope.
           steam = {
-            enable = true;
+            enable = false; # Wait for passe 2 to enable
+            # package = pkgs.jovianPackages.steam
             gamescopeSession = false;
             extest = false;
           };
@@ -89,13 +86,8 @@
       virtualisation.enable = false;
     };
 
-    # ROCm/OpenCL : plusieurs Go inutiles sur un Deck (activé par
-    # nixosModules/hardware/amdgpu.nix).
+    # Do not use OpenCL on deck
     hardware.amdgpu.opencl.enable = lib.mkForce false;
-
-    # Nécessaire pour déployer depuis jax :
-    # nix copy --to ssh://greep@zooble ...
-    nix.settings.trusted-users = [ config.nixos.system.user.defaultuser.name ];
 
     sops.age.keyFile = "/root/.secrets/keys.txt";
   };

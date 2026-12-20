@@ -37,16 +37,16 @@ ssh greep@zooble 'git -C ~/nixos-config pull --ff-only && sudo nixos-rebuild swi
 Le noyau Valve, Mesa et PipeWire de Jovian ne sont pas en cache binaire :
 c'est jax qui compile, le Deck ne fait que recevoir les chemins du store.
 
-## EmuDeck
+## EmuDeck (optionnel, désactivé par défaut)
 
 EmuDeck n'est pas dans nixpkgs et son installateur ne supporte pas NixOS.
 Il est en revanche conçu pour un système immuable (SteamOS) : il installe ses
 émulateurs en `flatpak --user` et ses AppImages dans `~/Applications`.
 
-Ce que le repo fournit (`hosts/zooble/emudeck.nix`) : `flatpak`, le remote
-flathub (via home-manager), et les outils utilisés par les scripts EmuDeck
-(`zenity`, `rsync`, `whiptail`, `python3`, `7z`). Le support AppImage est déjà
-activé (`nixos.userEnvironment.appimage`).
+Pour l'activer, décommenter `./emudeck.nix` dans `hosts/zooble/jovian.nix` :
+ce module fournit `flatpak`, le remote flathub (via home-manager), et les outils
+utilisés par les scripts EmuDeck (`zenity`, `rsync`, `whiptail`, `python3`,
+`7z`). Le support AppImage est déjà activé (`nixos.userEnvironment.appimage`).
 
 Installation, en Desktop Mode :
 

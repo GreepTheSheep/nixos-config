@@ -4,7 +4,9 @@
   imports = [
     inputs.jovian.nixosModules.default
 
-    ./emudeck.nix
+    # EmuDeck (désactivé par défaut) : décommenter pour activer flatpak et les
+    # dépendances de l'AppImage EmuDeck. Voir hosts/zooble/README.md.
+    # ./emudeck.nix
   ];
 
   jovian = {
