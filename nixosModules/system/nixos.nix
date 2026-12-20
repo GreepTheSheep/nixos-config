@@ -63,6 +63,12 @@
           "greep.cachix.org-1:kudaUbGdH4lVKyabEF2FBkc16vta/6fWKu4W1mceiVU="
           "cache.thalheim.io-1:R7msbosLEZKrxk/lKxf9BTjOOH7Ax3H0Qj0/6wiHOgc="
         ];
+
+        show-trace = true;
+        tarball-ttl = 86400;
+        http-connections = 8;
+        filetransfer-retry-attempts = 8;
+        filetransfer-retry-delay-rate-limited = 10000;
       };
 
       gc = {
