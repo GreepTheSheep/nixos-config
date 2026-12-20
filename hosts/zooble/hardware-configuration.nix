@@ -1,40 +1,33 @@
-# Placeholder : ce fichier est remplacé par celui généré par
-# `nixos-generate-config` dans full_install.sh (le script l'écrit dans
-# hosts/zooble/ avant nixos-install). Il ne sert qu'à permettre l'évaluation
-# du flake avant l'installation.
-{ lib, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 
 {
-  boot.initrd.availableKernelModules = [
-    "nvme"
-    "xhci_pci"
-    "usbhid"
-    "sd_mod"
+  imports = [
+    (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  boot.kernelModules = [ "kvm-amd" ];
+  boot = {
+    initrd = {
+      kernelModules = [ ];
+      availableKernelModules = [
+        "nvme"
+        "xhci_pci"
+        "usbhid"
+        "sdhci_pci"
+      ];
+      luks.devices."cryptroot" = {
+        device = "/dev/disk/by-uuid/e8bd55a8-6d2d-4437-8f00-31be83e41c24";
+        crypttabExtraOpts = [ "tpm2-device=auto" ];
+      };
+    };
+    kernelModules = [ "kvm-amd" ];
+    kernelParams = [ "acpi_backlight=video" ];
+    extraModulePackages = [ ];
 
-  fileSystems."/" = lib.mkDefault {
-    device = "/dev/mapper/cryptroot";
-    fsType = "btrfs";
-    options = [ "subvol=@" ];
-  };
-
-  fileSystems."/home" = lib.mkDefault {
-    device = "/dev/mapper/cryptroot";
-    fsType = "btrfs";
-    options = [ "subvol=@home" ];
-  };
-
-  fileSystems."/boot" = lib.mkDefault {
-    device = "/dev/disk/by-label/ESP";
-    fsType = "vfat";
-    options = [
-      "fmask=0022"
-      "dmask=0022"
-    ];
-  };
-
-  # Remplacé par l'UUID réel dans le fichier généré lors de l'installation.
-  boot.initrd.luks.devices."cryptroot".device = lib.mkDefault "/dev/disk/by-label/nixos-crypt";
+  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+  hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
