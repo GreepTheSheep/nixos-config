@@ -113,6 +113,12 @@
         let
           hostModule = import ./hosts/${hostname}/configuration.nix;
 
+          isoModule = ({ modulesPath, ... }: {
+            imports = [
+              (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
+            ];
+          });
+
           # Choisir la source nixpkgs (stable/unstable) declaree par le host,
           # en evaluant uniquement son module de configuration (lecture seule)
           # avant l'instanciation du systeme.
@@ -138,14 +144,17 @@
           modules =
             if hostname == "greep-nixos-live" then
               [
-                ({ modulesPath, ... }: {
-                  imports = [
-                    (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
-                  ];
-                })
+                isoModule
                 ./nixosModules/default.nix
                 ./hosts/${hostname}/default.nix
                 ./homeModules/homemanager.nix
+              ]
+            else if hostname == "greep-nixos-live-mini" then
+              # ISO d'installation minimale : pas de nixosModules/default.nix
+              # (desktop, virtualisation, ...) ni de home-manager.
+              [
+                isoModule
+                ./hosts/${hostname}/default.nix
               ]
             else
               [
@@ -166,6 +175,7 @@
         "billcipher" = "x86_64-linux";
         "zooble" = "x86_64-linux";
         "greep-nixos-live" = "x86_64-linux";
+        "greep-nixos-live-mini" = "x86_64-linux";
       };
     in
     {

@@ -7,6 +7,7 @@ on_error() {
     echo "/!\\ Erreur ligne $1 : $2" >&2
     cleanup_git_auth
     cleanup_luks_password
+    cleanup_install_swap
 }
 trap 'on_error "$LINENO" "$BASH_COMMAND"' ERR
 
@@ -27,12 +28,15 @@ BOOT_MODE=""                # "efi" ou "bios"
 USE_SECURE_BOOT=false
 SB_ACTIVE=false
 SB_SETUP_MODE=false
+INSTALL_SWAPFILE="/mnt/swapfile"
+INSTALL_SWAP_ACTIVE=false
 
 abort() {
     echo ""
     echo "Installation interrompue par l'utilisateur"
     cleanup_git_auth
     cleanup_luks_password
+    cleanup_install_swap
     exit 1
 }
 trap abort INT TERM
@@ -51,6 +55,50 @@ cleanup_luks_password() {
         LUKS_PASSWORD_FILE=""
     fi
     shred -u /tmp/luks-password 2>/dev/null || rm -f /tmp/luks-password
+}
+
+# Le store de l'ISO live est un tmpfs (50% de la RAM) : la construction du
+# système cible peut saturer la RAM. On ajoute un swap temporaire sur la
+# cible, retiré une fois l'installation terminée.
+setup_install_swap() {
+    local size="8G"
+
+    if ! mountpoint -q /mnt; then
+        echo "  /mnt non monté, swap temporaire ignoré."
+        return 0
+    fi
+
+    echo "  Ajout d'un swap temporaire (${size}) pour la construction..."
+
+    if btrfs filesystem mkswapfile --size "$size" "$INSTALL_SWAPFILE" >/dev/null 2>&1; then
+        :
+    elif fallocate -l "$size" "$INSTALL_SWAPFILE" >/dev/null 2>&1 \
+        && mkswap "$INSTALL_SWAPFILE" >/dev/null 2>&1; then
+        :
+    else
+        echo "  /!\\ Impossible de créer le swap temporaire, on continue sans."
+        rm -f "$INSTALL_SWAPFILE" 2>/dev/null || true
+        return 0
+    fi
+
+    if swapon "$INSTALL_SWAPFILE"; then
+        INSTALL_SWAP_ACTIVE=true
+        echo "  Swap temporaire actif : $(free -h | awk '/Swap/{print $2}')"
+    else
+        echo "  /!\\ Impossible d'activer le swap temporaire, on continue sans."
+        rm -f "$INSTALL_SWAPFILE" 2>/dev/null || true
+    fi
+}
+
+cleanup_install_swap() {
+    if [[ "${INSTALL_SWAP_ACTIVE:-false}" != true ]]; then
+        return 0
+    fi
+
+    echo "  Retrait du swap temporaire..."
+    swapoff "$INSTALL_SWAPFILE" 2>/dev/null || true
+    rm -f "$INSTALL_SWAPFILE" 2>/dev/null || true
+    INSTALL_SWAP_ACTIVE=false
 }
 
 clear_screen() {
@@ -1002,13 +1050,15 @@ select_erase_method() {
         echo "Sélectionnez la méthode d'effacement du disque $DISK:"
         echo "  1) Formater complètement le disque avec shred (lent, plus sécurisé)"
         echo "  2) Effacer les signatures des partitions avec wipefs (rapide, moins sécurisé)"
-        echo "  3) Revenir au menu précédent"
-        read -p "Votre choix [1/2/3] : " choice
+        echo "  3) Effacer le disque avec blkdiscard (TRIM, instantané sur SSD/NVMe)"
+        echo "  4) Revenir au menu précédent"
+        read -p "Votre choix [1/2/3/4] : " choice
 
         case "$choice" in
-            1) erase_disk_shred  ; return ;;
-            2) erase_disk_wipefs ; return ;;
-            3) detect_existing_system ; return ;;
+            1) erase_disk_shred     ; return ;;
+            2) erase_disk_wipefs    ; return ;;
+            3) erase_disk_blkdiscard; return ;;
+            4) detect_existing_system ; return ;;
             *)
                 echo ""
                 echo "/!\\ Veuillez entrer un choix valide"
@@ -1048,6 +1098,28 @@ erase_disk_wipefs() {
     echo ""
     echo "Effacement des signatures des partitions du disque $DISK avec wipefs..."
     wipefs -a "$DISK"
+    sleep 2
+    run_disko
+}
+
+erase_disk_blkdiscard() {
+    clear_screen
+    echo "Etape 7 : Effacement du disque (blkdiscard)"
+    echo ""
+
+    read -p "Voulez-vous continuer? (tapez 'OUI' en majuscules): " confirmation
+    if [ "$confirmation" != "OUI" ]; then
+        echo "Opération annulée"
+        select_erase_method
+        return
+    fi
+
+    clear_screen
+    echo "Effacement du disque $DISK avec blkdiscard..."
+    if ! blkdiscard -f "$DISK"; then
+        echo "/!\\ blkdiscard a échoué (support TRIM absent ?), repli sur wipefs"
+        wipefs -a "$DISK" || return 1
+    fi
     sleep 2
     run_disko
 }
@@ -1192,6 +1264,10 @@ install_nix() {
     mv /mnt/etc/nixos/hardware-configuration.nix \
         "/mnt/etc/nixos/hosts/${FLAKE_CONFIG}/hardware-configuration.nix"
 
+    # Swap temporaire : évite de saturer la RAM (store de l'ISO en tmpfs)
+    # pendant la construction du système cible.
+    setup_install_swap
+
     # Monter efivars dans le chroot pour que efibootmgr (utilisé par Limine) fonctionne
     if [[ -d /sys/firmware/efi/efivars ]]; then
         mkdir -p /mnt/sys/firmware/efi/efivars
@@ -1205,6 +1281,8 @@ install_nix() {
         --impure \
         --keep-going \
         --option eval-cache false
+
+    cleanup_install_swap
 
     # Démonter efivars après l'installation
     if mountpoint -q /mnt/sys/firmware/efi/efivars 2>/dev/null; then

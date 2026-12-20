@@ -31,6 +31,11 @@ copies the previous SSH host keys, `/root/.secrets/keys.txt` and root
 
 See [this page](hosts/greep-nixos-live/README.md) for more informations about live environment.
 
+## Live ISO minimale (installation)
+
+See [this page](hosts/greep-nixos-live-mini/README.md). ISO NixOS minimale avec
+`full_install.sh` embarqué dans `/home/greep`, destinée aux installations.
+
 ## Running on Windows Subsystem for Linux (WSL)
 
 See [this page](hosts/jax-wsl/README.md) for more informations about WSL environment.
