@@ -37,6 +37,7 @@
 
     nix = {
       settings = {
+        trusted-users = [ config.nixos.system.user.defaultuser.name ];
         auto-optimise-store = true;
         experimental-features = [
           "nix-command"
