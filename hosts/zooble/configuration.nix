@@ -58,7 +58,7 @@
 
       system = {
         secureboot.enable = false;
-        # cloudmount.enable = true;
+        cloudmount.enable = true;
 
         nixos.garbageCollect = true;
 
@@ -73,7 +73,7 @@
 
         game = {
           steam = {
-            enable = false; # Wait for passe 2 to enable
+            enable = true;
             gamescopeSession = false;
             extest = false;
           };
