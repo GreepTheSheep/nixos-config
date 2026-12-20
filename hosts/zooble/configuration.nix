@@ -74,7 +74,6 @@
         game = {
           steam = {
             enable = false; # Wait for passe 2 to enable
-            # package = pkgs.jovianPackages.steam
             gamescopeSession = false;
             extest = false;
           };
