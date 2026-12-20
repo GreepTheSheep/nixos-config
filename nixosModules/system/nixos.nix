@@ -25,6 +25,16 @@
   };
 
   config = lib.mkIf config.nixos.system.nixos.enable {
+    sops = {
+      secrets."github/api-token" = { };
+
+      templates."nix-netrc".content = ''
+        machine api.github.com
+          login GreepTheSheep
+          password ${config.sops.placeholder."github/api-token"}
+      '';
+    };
+
     nixpkgs.config.allowUnfree = true;
 
     programs = {
@@ -65,6 +75,7 @@
         ];
 
         show-trace = true;
+        netrc-file = "/run/secrets/rendered/nix-netrc";
         tarball-ttl = 86400;
         http-connections = 8;
         filetransfer-retry-attempts = 8;
