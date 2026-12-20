@@ -5,7 +5,6 @@
     inputs.jovian.nixosModules.default
 
     ./emudeck.nix
-    ./steam.nix
   ];
 
   jovian = {

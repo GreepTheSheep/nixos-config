@@ -73,9 +73,17 @@
         enable = true;
         io.bluetooth.enable = true;
 
-        # Jovian gère Steam, le Game Mode et gamescope : on ne charge pas le
-        # bundle game (paquet Steam nixpkgs + session gamescope en double).
-        game.steam.enable = false;
+        game = {
+          # Passe 2 : Jovian fournit le paquet Steam patché (package reste
+          # null) et sa propre session Game Mode / gamescope.
+          steam = {
+            enable = true;
+            gamescopeSession = false;
+            extest = false;
+          };
+
+          umu-launcher.enable = true;
+        };
       };
 
       virtualisation.enable = false;
@@ -84,9 +92,6 @@
     # ROCm/OpenCL : plusieurs Go inutiles sur un Deck (activé par
     # nixosModules/hardware/amdgpu.nix).
     hardware.amdgpu.opencl.enable = lib.mkForce false;
-
-    # Règles udev du contrôleur intégré (utile dès la passe 1, sans Jovian).
-    hardware.steam-hardware.enable = true;
 
     # Nécessaire pour déployer depuis jax :
     # nix copy --to ssh://greep@zooble ...

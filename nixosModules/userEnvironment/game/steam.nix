@@ -6,6 +6,8 @@
 }:
 
 let
+  cfg = config.nixos.userEnvironment.game.steam;
+
   # proton-ge-bin ne peut pas entrer dans un environnement : sa sortie `out`
   # n'est qu'un fichier texte et buildEnv refuse les fichiers. L'arborescence
   # du compat tool est dans la sortie `steamcompattool`.
@@ -20,14 +22,50 @@ in
         example = true;
         description = "Enable steam.";
       };
+
+      package = lib.mkOption {
+        type = lib.types.nullOr lib.types.package;
+        default = null;
+        example = lib.literalExpression "pkgs.steam.override { extraEnv.MANGOHUD = true; }";
+        description = ''
+          Steam package to use.
+
+          When null, this module does not define `programs.steam.package`: the
+          nixpkgs default is used, or the package set by another module (for
+          example `pkgs.jovianPackages.steam` on a Steam Deck).
+        '';
+      };
+
+      gamescopeSession = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        example = false;
+        description = ''
+          Enable the nixpkgs gamescope session.
+
+          Disable it when another module provides its own gaming session, for
+          example Jovian-NixOS on the Steam Deck.
+        '';
+      };
+
+      extest = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        example = false;
+        description = "Load extest to translate X11 input events into gamepad events.";
+      };
     };
   };
 
-  config = lib.mkIf config.nixos.userEnvironment.game.steam.enable {
+  config = lib.mkIf cfg.enable {
     programs.steam = {
       enable = true;
+
+      # package = null -> aucune définition, on laisse la priorité au paquet
+      # par défaut de nixpkgs ou à celui d'un autre module (Jovian).
       package = lib.mkMerge [
-        (lib.mkIf config.nixos.userEnvironment.game.vr.enable (
+        (lib.mkIf (cfg.package != null) cfg.package)
+        (lib.mkIf (cfg.package == null && config.nixos.userEnvironment.game.vr.enable) (
           pkgs.steam.override {
             extraProfile = ''
               # Fixes timezones on VRChat
@@ -37,20 +75,22 @@ in
             '';
           }
         ))
-        (lib.mkIf (!config.nixos.userEnvironment.game.vr.enable) pkgs.steam)
       ];
+
       extraCompatPackages = with pkgs; [
         steam-play-none
       ];
       protontricks.enable = true;
-      gamescopeSession.enable = true;
+      gamescopeSession.enable = cfg.gamescopeSession;
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
-      extest.enable = true;
+      extest.enable = cfg.extest;
       localNetworkGameTransfers.openFirewall = true;
     };
 
     hardware.steam-hardware.enable = true;
+
+    programs.gamemode.enable = lib.mkDefault true;
 
     # Steam ne voit extraCompatPackages que via STEAM_EXTRA_COMPAT_TOOLS_PATHS,
     # donc rien n'existe sur le disque. Un lien dans compatibilitytools.d rend
