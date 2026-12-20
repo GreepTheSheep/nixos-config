@@ -1,0 +1,13 @@
+
+  ╭──────────────────────────────────────────────────────╮
+  │  zooble — Steam Deck LCD 512 Go (NixOS + Jovian)     │
+  ╰──────────────────────────────────────────────────────╯
+
+  Game Mode : session par défaut (jovian.steam.autoStart)
+  Desktop   : Plasma 6 (« Switch to Desktop »)
+
+  Mise à jour : sudo nixos-rebuild switch --flake ~/nixos-config#zooble
+  Firmware    : sudo jupiter-biosupdate / sudo jupiter-controller-update
+  LUKS/TPM2   : passphrase requise après une mise à jour BIOS, puis
+                ré-enrôler le token TPM2 (PCR 0+7).
+

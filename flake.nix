@@ -22,6 +22,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Support Steam Deck (zooble). Jovian n'est validé que sur nixpkgs-unstable.
+    jovian = {
+      url = "github:Jovian-Experiments/Jovian-NixOS/development";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -158,6 +164,7 @@
         "vigor" = "x86_64-linux";
         "varian" = "aarch64-linux";
         "billcipher" = "x86_64-linux";
+        "zooble" = "x86_64-linux";
         "greep-nixos-live" = "x86_64-linux";
       };
     in
