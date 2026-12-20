@@ -2,9 +2,6 @@ name: Installer ISO (mini)
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "iso-*"
 
 concurrency:
   group: ${{ gitea.workflow }}-${{ gitea.ref }}
