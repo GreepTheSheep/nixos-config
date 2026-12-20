@@ -22,8 +22,10 @@ sudo dd if=./result/iso/nixos*.iso of=/dev/sdX bs=4M status=progress && sync
 Au boot : autologin `greep` (sudo sans mot de passe), réseau via `nmtui`.
 
 ```sh
-sudo ./full_install.sh
+nixosinstall
 ```
+
+(ou `sudo ~/full_install.sh` ; le script est aussi dans `~/full_install.sh`).
 
 Un swap temporaire de 8 Go est créé sur la cible pendant `nixos-install` puis
 supprimé : le store de l'ISO live est un tmpfs (50 % de la RAM), ce qui évite

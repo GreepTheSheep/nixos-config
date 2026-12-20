@@ -33,11 +33,13 @@
     services.getty.autologinUser = lib.mkForce "greep";
 
     services.getty.helpLine = lib.mkForce ''
-      NixOS live mini (Greep) — installation du Steam Deck
+      NixOS live minimal by Greep - Used to install Greep's NixOS configuration
+      https://git.greep.fr/greep/nixos-config
+      https://github.com/GreepTheSheep/nixos-config
 
-        sudo ./full_install.sh   (le script est dans ~greep)
+      To install:   nixosinstall
 
-      Réseau : nmtui
+      Network Manager: nmtui
     '';
 
     # Script d'installation embarqué, copié dans ~greep au démarrage.
@@ -57,6 +59,16 @@
       btrfs-progs
       dosfstools
       util-linux
+
+      # Commande nixosinstall : lance full_install.sh (avec sudo si besoin).
+      (writeShellScriptBin "nixosinstall" ''
+        set -e
+        script=${../../full_install.sh}
+        if [ "$(id -u)" -ne 0 ]; then
+          exec sudo bash "$script" "$@"
+        fi
+        exec bash "$script" "$@"
+      '')
     ];
 
     # Installation pilotée par SSH possible.
