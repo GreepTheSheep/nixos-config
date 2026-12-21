@@ -1,4 +1,4 @@
-_:
+{ lib, ... }:
 
 {
   homeManager = {
@@ -7,16 +7,16 @@ _:
 
       wallpaperengine.enable = false;
       sync.rclone.enable = false;
-      development.enable = false;
-      communication.enable = false;
-      editing.enable = false;
-      office.enable = false;
+      development.enable = lib.mkForce false;
+      communication.enable = lib.mkForce false;
+      editing.enable = lib.mkForce false;
+      office.enable = lib.mkForce false;
       media = {
-        feishin.enable = false;
-        jellyfin.enable = false;
-        obs-studio.enable = false;
-        pear-desktop.enable = false;
-        qbittorrent.enable = false;
+        feishin.enable = lib.mkForce false;
+        jellyfin.enable = lib.mkForce false;
+        obs-studio.enable = lib.mkForce false;
+        pear-desktop.enable = lib.mkForce false;
+        qbittorrent.enable = lib.mkForce false;
       };
     };
 
