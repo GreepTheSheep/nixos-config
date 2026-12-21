@@ -35,6 +35,8 @@ See [this page](hosts/greep-nixos-live/README.md) for more informations about li
 
 See [this page](hosts/greep-nixos-live-mini/README.md). ISO NixOS minimale avec
 `full_install.sh` embarqué dans `/home/greep`, destinée aux installations.
+L'ISO peut être signée pour Secure Boot (shim Microsoft + MOK) ; voir le README
+du host pour la génération des clés, la signature et l'enrollment MOK.
 
 ## Running on Windows Subsystem for Linux (WSL)
 

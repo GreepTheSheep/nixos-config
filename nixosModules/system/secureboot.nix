@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.nixos = {
@@ -20,6 +25,8 @@
 
     environment.systemPackages = with pkgs; [
       sbctl
+      sbsigntool
+      mokutil
     ];
   };
 }

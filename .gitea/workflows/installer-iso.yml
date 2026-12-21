@@ -51,10 +51,42 @@ jobs:
             .#nixosConfigurations.greep-nixos-live-mini.config.system.build.isoImage \
             --out-link result -L
 
-      - name: Upload ISO
+      - name: Check signing key
+        id: signing
+        env:
+          INSTALLER_KEY_B64: ${{ secrets.INSTALLER_KEY_B64 }}
+        run: |
+          if [ -n "$INSTALLER_KEY_B64" ]; then
+            echo "enabled=true" >> "$GITEA_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITEA_OUTPUT"
+          fi
+
+      - name: Sign ISO
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          INSTALLER_KEY_B64: ${{ secrets.INSTALLER_KEY_B64 }}
+        run: |
+          install -m 600 /dev/null /tmp/installer.key
+          printf '%s' "$INSTALLER_KEY_B64" | base64 -d > /tmp/installer.key
+          INSTALLER_KEY=/tmp/installer.key \
+            ./hosts/greep-nixos-live-mini/sign-iso.sh result/iso/*.iso
+          rm -f /tmp/installer.key
+
+      - name: Upload signed ISO
+        if: steps.signing.outputs.enabled == 'true'
         # v3 est la version d'upload-artifact supportée par Gitea Actions.
         uses: actions/upload-artifact@v3
         with:
-          name: greep-nixos-live-mini
+          name: greep-nixos-live-mini-signed
+          path: signed-iso/*.iso
+          retention-days: 7
+
+      - name: Upload unsigned ISO
+        if: steps.signing.outputs.enabled != 'true'
+        # ISO intermédiaire : GRUB et l'UKI ne sont pas signés.
+        uses: actions/upload-artifact@v3
+        with:
+          name: greep-nixos-live-mini-unsigned
           path: result/iso/*.iso
           retention-days: 7

@@ -1,6 +1,7 @@
 # Nix-specific
 result
 result-*
+signed-iso/
 .direnv/
 nix-shell/
 nix-profile/
@@ -19,3 +20,8 @@ nix-path
 *.log
 *.tmp
 tmp/
+
+# Secure Boot installer keys and certificates
+*.key
+*.cer
+*.crt

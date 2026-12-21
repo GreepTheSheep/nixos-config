@@ -1333,7 +1333,7 @@ finished() {
     echo "/!\\ Installation terminée !"
     echo "Vous pouvez maintenant redémarrer votre poste pour accéder a votre configuration NixOS"
     echo "ou sinon passer en mode chroot avec la commande 'nixos-enter'"
-    echo ""
+    installer_mok_cleanup_hint
     cleanup_git_auth
     cleanup_luks_password
     exit 0
@@ -1579,6 +1579,33 @@ setup_secure_boot() {
 
     echo ""
     sleep 2
+}
+
+installer_mok_cleanup_hint() {
+    local cert=/etc/nixos-install/installer.cer
+
+    if [[ ! -f "$cert" ]]; then
+        return
+    fi
+
+    mkdir -p /mnt/var/lib/greep-installer
+    cp "$cert" /mnt/var/lib/greep-installer/installer.cer
+    chmod 0644 /mnt/var/lib/greep-installer/installer.cer
+
+    echo ""
+    echo "Secure Boot : nettoyage de la clé MOK de l'installateur"
+    echo ""
+    echo "  L'ISO d'installation est signée avec une clé MOK temporaire."
+    echo "  Une fois que le système installé démarre correctement, retirez-la :"
+    echo ""
+    echo "    sudo nix shell nixpkgs#mokutil -c \\"
+    echo "      mokutil --delete /var/lib/greep-installer/installer.cer"
+    echo ""
+    echo "  Puis redémarrez et confirmez la suppression dans MokManager."
+    echo ""
+    echo "  Tant que cette clé reste enrôlée, l'ISO live (root sans mot de passe)"
+    echo "  peut démarrer sur cette machine et contourner Secure Boot."
+    echo ""
 }
 
 main() {
