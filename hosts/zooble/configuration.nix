@@ -72,6 +72,7 @@
         io.bluetooth.enable = true;
 
         game = {
+          enable = true;
           steam = {
             enable = true;
             desktopAutostart = true;
