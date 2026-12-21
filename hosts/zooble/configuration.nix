@@ -57,7 +57,7 @@
       };
 
       system = {
-        secureboot.enable = false;
+        secureboot.enable = true;
         cloudmount.enable = true;
 
         nixos.garbageCollect = true;
