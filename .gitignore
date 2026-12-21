@@ -23,5 +23,3 @@ tmp/
 
 # Secure Boot installer keys and certificates
 *.key
-*.cer
-*.crt
