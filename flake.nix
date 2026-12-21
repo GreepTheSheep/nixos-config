@@ -113,11 +113,11 @@
         let
           hostModule = import ./hosts/${hostname}/configuration.nix;
 
-          isoModule = ({ modulesPath, ... }: {
+          isoModule = { modulesPath, ... }: {
             imports = [
               (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
             ];
-          });
+          };
 
           # Choisir la source nixpkgs (stable/unstable) declaree par le host,
           # en evaluant uniquement son module de configuration (lecture seule)
