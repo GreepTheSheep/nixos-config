@@ -1,20 +1,24 @@
-{ lib, ... }:
+_:
 
 {
   homeManager = {
     applications = {
       enable = true;
 
-      # Exceptions Deck : pas de fond d'écran animé ni de partage
-      # clavier/souris (deskflow) sur une console portable.
       wallpaperengine.enable = false;
-      sync.deskflow.enable = false;
       sync.rclone.enable = false;
+      development.enable = false;
+      communication.enable = false;
+      editing.enable = false;
+      office.enable = false;
+      media = {
+        feishin.enable = false;
+        jellyfin.enable = false;
+        obs-studio.enable = false;
+        pear-desktop.enable = false;
+        qbittorrent.enable = false;
+      };
     };
-
-    # Hyprland est activé inconditionnellement par
-    # homeModules/desktop/windowManager/default.nix : inutile sur le Deck.
-    desktop.windowManager.enable = lib.mkForce false;
 
     base.tools.btop.enableGPUSupport = true;
   };
