@@ -74,6 +74,7 @@
         game = {
           steam = {
             enable = true;
+            desktopAutostart = true;
             gamescopeSession = false;
             extest = false;
           };

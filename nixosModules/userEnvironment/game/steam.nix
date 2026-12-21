@@ -36,6 +36,13 @@ in
         '';
       };
 
+      desktopAutostart = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        example = true;
+        description = "Start Steam in desktop mode, SteamOS' KDE preset.";
+      };
+
       gamescopeSession = lib.mkOption {
         type = lib.types.bool;
         default = true;
@@ -86,6 +93,22 @@ in
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
       extest.enable = cfg.extest;
       localNetworkGameTransfers.openFirewall = true;
+    };
+
+    environment.etc = lib.mkIf cfg.desktopAutostart {
+      "xdg/autostart/steam.desktop".text = ''
+        [Desktop Entry]
+        Name=Steam
+        Comment=Application for managing and playing games on Steam
+        Exec=${config.programs.steam.package}/bin/steam -silent %U
+        Icon=steam
+        Terminal=false
+        Type=Application
+        Categories=Network;FileTransfer;Game;
+        PrefersNonDefaultGPU=true
+        X-KDE-RunOnDiscreteGpu=true
+        OnlyShowIn=KDE;
+      '';
     };
 
     hardware.steam-hardware.enable = true;
