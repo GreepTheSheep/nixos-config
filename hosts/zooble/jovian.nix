@@ -1,12 +1,14 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
     inputs.jovian.nixosModules.default
-
-    # EmuDeck (désactivé par défaut) : décommenter pour activer flatpak et les
-    # dépendances de l'AppImage EmuDeck. Voir hosts/zooble/README.md.
-    # ./emudeck.nix
   ];
 
   jovian = {
@@ -16,8 +18,6 @@
       enable = true;
       autoStart = true;
       user = config.nixos.system.user.defaultuser.name;
-
-      # « Switch to Desktop » lance Plasma 6.
       desktopSession = "plasma";
     };
 
