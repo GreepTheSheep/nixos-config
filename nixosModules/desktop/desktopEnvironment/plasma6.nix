@@ -75,6 +75,13 @@ in
     };
 
     environment = {
+      # Plasma 6.8 SDDM theme and lock screen ask KWin to show the on-screen
+      # keyboard, but KWin only exposes it when an input method is configured.
+      etc."xdg/kwinrc".text = ''
+        [Wayland]
+        InputMethod=${pkgs.kdePackages.plasma-keyboard}/share/applications/org.kde.plasma.keyboard.desktop
+      '';
+
       plasma6.excludePackages =
         with pkgs;
         with kdePackages;
