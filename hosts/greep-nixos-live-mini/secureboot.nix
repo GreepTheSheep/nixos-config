@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 # ISO UEFI signée pour Secure Boot.
 #
@@ -40,18 +45,21 @@ let
   mmEfi = "${shimPackage}/usr/lib/shim/mmx64.efi";
 
   # GRUB minimal : pas de module « linux », uniquement chainloader.
-  grubEfi = pkgs.runCommand "greep-live-mini-grubx64.efi" {
-    nativeBuildInputs = [ pkgs.grub2_efi ];
-  } ''
-    mkdir -p $out
-    grub-mkimage \
-      --directory=${pkgs.grub2_efi}/lib/grub/${pkgs.grub2_efi.grubTarget} \
-      --output=$out/grubx64.efi \
-      --prefix=/EFI/BOOT \
-      --format=${pkgs.grub2_efi.grubTarget} \
-      fat iso9660 part_gpt part_msdos normal boot configfile chain halt reboot \
-      efifwsetup search search_fs_file echo test
-  '';
+  grubEfi =
+    pkgs.runCommand "greep-live-mini-grubx64.efi"
+      {
+        nativeBuildInputs = [ pkgs.grub2_efi ];
+      }
+      ''
+        mkdir -p $out
+        grub-mkimage \
+          --directory=${pkgs.grub2_efi}/lib/grub/${pkgs.grub2_efi.grubTarget} \
+          --output=$out/grubx64.efi \
+          --prefix=/EFI/BOOT \
+          --format=${pkgs.grub2_efi.grubTarget} \
+          fat iso9660 part_gpt part_msdos normal boot configfile chain halt reboot \
+          efifwsetup search search_fs_file echo test
+      '';
 
   grubCfg = pkgs.writeText "grub.cfg" ''
     set timeout=3
@@ -101,46 +109,51 @@ let
     cp ${uki}/${ukiFile} $out/EFI/Linux/nixos.efi
   '';
 
-  efiImg = pkgs.runCommand "greep-live-mini-efi.img" {
-    nativeBuildInputs = with pkgs; [
-      dosfstools
-      mtools
-      libfaketime
-    ];
-  } ''
-    mkdir -p contents
-    cp -r ${efiBootTree}/. contents/
+  efiImg =
+    pkgs.runCommand "greep-live-mini-efi.img"
+      {
+        nativeBuildInputs = with pkgs; [
+          dosfstools
+          mtools
+          libfaketime
+        ];
+      }
+      ''
+        mkdir -p contents
+        cp -r ${efiBootTree}/. contents/
 
-    # Rendre l'image déterministe.
-    find contents -exec touch --date=2000-01-01 {} +
+        # Rendre l'image déterministe.
+        find contents -exec touch --date=2000-01-01 {} +
 
-    # Marge confortable pour la signature de GRUB, tout en restant sous la
-    # limite El Torito de 32 Mio.
-    usage_size=$(du -sb contents | cut -f1)
-    image_size=$(( (usage_size * 13 / 10) + 8 * 1024 * 1024 ))
-    image_size=$(( (image_size / 1048576 + 1) * 1048576 ))
+        # Marge confortable pour la signature de GRUB, tout en restant sous la
+        # limite El Torito de 32 Mio.
+        usage_size=$(du -sb contents | cut -f1)
+        image_size=$(( (usage_size * 13 / 10) + 8 * 1024 * 1024 ))
+        image_size=$(( (image_size / 1048576 + 1) * 1048576 ))
 
-    truncate -s "$image_size" "$out"
-    mkfs.vfat --invariant -F 16 -i 12345678 -n EFIBOOT "$out"
+        truncate -s "$image_size" "$out"
+        mkfs.vfat --invariant -F 16 -i 12345678 -n EFIBOOT "$out"
 
-    for d in $(find contents -mindepth 1 -type d | sort); do
-      faketime "2000-01-01 00:00:00" mmd -i "$out" "::''${d#contents}"
-    done
+        for d in $(find contents -mindepth 1 -type d | sort); do
+          faketime "2000-01-01 00:00:00" mmd -i "$out" "::''${d#contents}"
+        done
 
-    for f in $(find contents -type f | sort); do
-      mcopy -pvm -i "$out" "$f" "::''${f#contents}"
-    done
+        for f in $(find contents -type f | sort); do
+          mcopy -pvm -i "$out" "$f" "::''${f#contents}"
+        done
 
-    fsck.vfat -vn "$out"
-  '';
+        fsck.vfat -vn "$out"
+      '';
 in
 {
   # ISO UEFI uniquement : on supprime le chemin BIOS/CSM, qui contournerait
   # Secure Boot.
-  isoImage.makeBiosBootable = lib.mkForce false;
-  isoImage.makeEfiBootable = lib.mkForce false;
-  isoImage.makeUsbBootable = lib.mkForce false;
-  isoImage.grubTheme = lib.mkForce null;
+  isoImage = {
+    makeBiosBootable = lib.mkForce false;
+    makeEfiBootable = lib.mkForce false;
+    makeUsbBootable = lib.mkForce false;
+    grubTheme = lib.mkForce null;
+  };
 
   environment.systemPackages = with pkgs; [
     mokutil
