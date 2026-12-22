@@ -25,7 +25,7 @@
       };
     };
     kernelModules = [ "kvm-amd" ];
-    kernelParams = [ "acpi_backlight=video" ];
+    kernelParams = [ ];
     extraModulePackages = [ ];
   };
 
