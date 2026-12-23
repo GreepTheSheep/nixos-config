@@ -66,6 +66,8 @@
       userEnvironment = {
         enable = true;
         io.bluetooth.enable = true;
+
+        game.steam.enable = true;
       };
 
       virtualisation = {
