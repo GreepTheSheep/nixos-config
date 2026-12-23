@@ -11,6 +11,9 @@
       communication.enable = lib.mkForce false;
       editing.enable = lib.mkForce false;
       office.enable = lib.mkForce false;
+
+      utils.prism-download-manager.enable = lib.mkForce false;
+
       media = {
         feishin.enable = lib.mkForce false;
         jellyfin.enable = lib.mkForce false;
