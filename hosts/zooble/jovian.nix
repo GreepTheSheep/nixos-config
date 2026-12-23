@@ -13,6 +13,8 @@
 
   jovian = {
     devices.steamdeck.enable = true;
+    hardware.has.amd.gpu = true;
+    valve.enable = true;
 
     steam = {
       enable = true;
@@ -21,7 +23,21 @@
       desktopSession = "plasma";
     };
 
-    decky-loader.enable = true;
+    decky-loader = {
+      enable = true;
+      user = config.nixos.system.user.defaultuser.name;
+    };
+  };
+
+  # Create Steam CEF debugging file if it doesn't exist for Decky Loader.
+  systemd.services.steam-cef-debug = lib.mkIf config.jovian.decky-loader.enable {
+    description = "Create Steam CEF debugging file";
+    serviceConfig = {
+      Type = "oneshot";
+      User = config.nixos.system.user.defaultuser.name;
+      ExecStart = "/bin/sh -c 'mkdir -p ~/.steam/steam && [ ! -f ~/.steam/steam/.cef-enable-remote-debugging ] && touch ~/.steam/steam/.cef-enable-remote-debugging || true'";
+    };
+    wantedBy = [ "multi-user.target" ];
   };
 
   # nixosModules/system/boot.nix assigne boot.kernelPackages depuis cette
