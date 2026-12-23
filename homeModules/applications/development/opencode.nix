@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   lib,
   pkgs,
   ...
@@ -17,7 +18,7 @@
 
       enableDesktop = lib.mkOption {
         type = lib.types.bool;
-        default = false;
+        default = osConfig.nixos.desktop.enable;
         example = true;
         description = "Enable OpenCode Desktop. OpenCode Terminal must be enabled to enable the Desktop App.";
       };
