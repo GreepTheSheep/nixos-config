@@ -12,7 +12,11 @@
   ];
 
   jovian = {
-    devices.steamdeck.enable = true;
+    devices.steamdeck = {
+      enable = true;
+      autoUpdate = true;
+    };
+
     hardware = {
       has.amd.gpu = true;
       valve.enable = true;
