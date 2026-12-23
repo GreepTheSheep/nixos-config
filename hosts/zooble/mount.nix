@@ -18,7 +18,10 @@
     "/boot" = {
       device = "/dev/disk/by-uuid/0001-DA1A";
       fsType = "vfat";
-      options = [ "fmask=0022" "dmask=0022" ];
+      options = [
+        "fmask=0022"
+        "dmask=0022"
+      ];
     };
   };
 }
