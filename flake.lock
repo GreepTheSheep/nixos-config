@@ -136,11 +136,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798079305,
-        "narHash": "sha256-mWcL8JxEhUFhZ8leiA8zTL9xXMuieENxPIrHJtrlYWA=",
+        "lastModified": 1798165500,
+        "narHash": "sha256-BvR8ywtU33tBQSUiGJe5d1YXc3SNVbWutKnMdxQb1xU=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "733fcab6f8c9ec9982b0fe26b60d4ccf68f8f625",
+        "rev": "3c9b6bdf88b8717976f117847571c2230c63cd83",
         "type": "github"
       },
       "original": {
@@ -177,11 +177,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798047849,
-        "narHash": "sha256-2i31FPtlkkKcV4AMkHLDzn9FttfS43mB614vQ1CWMcY=",
+        "lastModified": 1798081427,
+        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "ed41c13dd52700787c21d860c1a916e142d2bd44",
+        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
         "type": "github"
       },
       "original": {
@@ -395,11 +395,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797808816,
-        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
+        "lastModified": 1797992934,
+        "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
         "type": "github"
       },
       "original": {
@@ -417,11 +417,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798079345,
-        "narHash": "sha256-0DP15D6NHX4SqY7WpkSEZO8EvGvPZiX8zIdkg0Auh7k=",
+        "lastModified": 1798165425,
+        "narHash": "sha256-bozwRgCA/Niv82lbGjWAJ1xwfdoi4o+cPQZr3/HwkVY=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "8d7f9752921e6194bdf01276b6d4ae721302d5ee",
+        "rev": "bba1e8191b5dc9d74f2cdf2502b3590fd7ce3a54",
         "type": "github"
       },
       "original": {
@@ -433,7 +433,7 @@
     "oisd-big": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-DoY645sH6WWv3G5xbnJBGnekmPST/TPE4KmLraeVAIM=",
+        "narHash": "sha256-FKpSdkOe6Qf8wm/IhEbxgG/b96wCdk68rAZsXuAzxaE=",
         "type": "file",
         "url": "https://big.oisd.nl/"
       },
@@ -445,7 +445,7 @@
     "oisd-small": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-0os7G6abPO/Vhn+toOCpOImifxyMLSWQEu80XMDvNs8=",
+        "narHash": "sha256-yVvcUtF+C3X/j5m+H9RIcfkzC6CRtCm2haweOi2dy/I=",
         "type": "file",
         "url": "https://small.oisd.nl/"
       },
