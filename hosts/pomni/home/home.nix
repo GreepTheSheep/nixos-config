@@ -13,6 +13,8 @@ _:
       };
 
       gaming.parsec.enable = true;
+
+      media.deemix.enableGUI = true;
     };
 
     base.tools.btop.enableGPUSupport = true;
