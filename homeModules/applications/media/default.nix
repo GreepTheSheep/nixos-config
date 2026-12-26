@@ -30,7 +30,10 @@
   config = lib.mkIf config.homeManager.applications.media.enable {
     homeManager.applications.media = {
       audio.enable = true;
-      deemix.enable = lib.mkDefault false;
+      deemix = {
+        enable = lib.mkDefault false;
+        enableGUI = lib.mkDefault false;
+      };
       feishin.enable = true;
       ffmpeg.enable = true;
       jellyfin.enable = true;
