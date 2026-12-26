@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  osConfig,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.homeManager = {
@@ -13,9 +19,14 @@
   };
 
   config = lib.mkIf config.homeManager.applications.media.audio.enable {
-    home.packages = with pkgs; [
-      easyeffects
-      crosspipe
-    ];
+    home.packages =
+      with pkgs;
+      [
+        easyeffects
+        crosspipe
+      ]
+      ++ lib.optionals osConfig.nixos.userEnvironment.io.bluetooth.enable [
+        nur.repos.Greep.eara # Manage Nothing Ear(a) earbuds
+      ];
   };
 }
