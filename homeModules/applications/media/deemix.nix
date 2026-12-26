@@ -29,7 +29,7 @@
       lib.optionals config.homeManager.applications.media.deemix.enable [
         nur.repos.Greep.deemix
       ]
-      ++ lib.optionals config.homeManager.applications.media.deemix.enable GUI [
+      ++ lib.optionals config.homeManager.applications.media.deemix.enableGUI [
         nur.repos.Greep.deemix-gui
       ];
   };
