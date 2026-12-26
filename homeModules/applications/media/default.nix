@@ -3,6 +3,7 @@
 {
   imports = [
     ./audio.nix
+    ./deemix.nix
     ./feishin.nix
     ./ffmpeg.nix
     ./jellyfin.nix
@@ -29,6 +30,7 @@
   config = lib.mkIf config.homeManager.applications.media.enable {
     homeManager.applications.media = {
       audio.enable = true;
+      deemix.enable = lib.mkDefault false;
       feishin.enable = true;
       ffmpeg.enable = true;
       jellyfin.enable = true;
