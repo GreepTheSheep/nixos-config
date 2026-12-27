@@ -136,11 +136,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798250071,
-        "narHash": "sha256-/VMhfaykfVzhHTmrWeXVt6zjak51kSTG7tfSzBx/J5I=",
+        "lastModified": 1798337252,
+        "narHash": "sha256-fwutEiIMKoTuHLq/DTtmo6sVIFs+qvFZiYwgIzWk1Ek=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "f27f3cd9cdf0949dfd829fbfbb0094720aab9f1a",
+        "rev": "a6009954e38b96a6031ba9bd0619d77a7fbbfce0",
         "type": "github"
       },
       "original": {
@@ -311,11 +311,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798198005,
-        "narHash": "sha256-t14xMSez8GbHLJc1ZN+X1s1xQcZmaor+Tbjhg5WeeJ0=",
+        "lastModified": 1798301337,
+        "narHash": "sha256-mMkFI51qykggKq8Ad/dP+o3ezpJrFj6h3aGl+RGw6tU=",
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "rev": "59f3954e7d118fec6b5e002821e36bbf5d246bab",
+        "rev": "c9ac4ad6463f8ad06d145ba850c41260a1048df6",
         "type": "github"
       },
       "original": {
@@ -417,11 +417,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798315664,
-        "narHash": "sha256-UqA673+pAy8kXTUv3fwss0Cg9+TXNgpr4CPb7iRELrc=",
+        "lastModified": 1798338472,
+        "narHash": "sha256-YHxN/mN+2jA/mXM1fO7FqJPhF9aGRyvfnXHIklAbmIA=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "652d331f3ba998d83c882e4b5b60c3c911889415",
+        "rev": "e8c32ea0ec162fc7b7c7bf41c3d7c5fbe7b2b6f0",
         "type": "github"
       },
       "original": {
@@ -433,7 +433,7 @@
     "oisd-big": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-9HooXV5CvNrbIZ/mlNOAhyXJE6peIZ5x8zjv0Yj3J1c=",
+        "narHash": "sha256-1so5NvAuixlANCIfkTEE71kvqVQhl90ajjkVVfa0JJk=",
         "type": "file",
         "url": "https://big.oisd.nl/"
       },
@@ -445,7 +445,7 @@
     "oisd-small": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-cX+c7mbRPbnAfIT+MrGTF9S31nJ4SajL1cdOo0juHw0=",
+        "narHash": "sha256-BI+Nz4eYVEXuFqf9uJr5q4WvRtMbNtlJNsgOGdDi77w=",
         "type": "file",
         "url": "https://small.oisd.nl/"
       },
