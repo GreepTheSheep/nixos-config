@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   spectacleOverlay = _self: super: {
@@ -49,6 +54,18 @@ in
         example = true;
         description = "Enable Plasma6 desktop environment.";
       };
+
+      essentialApps = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Enable essantial KDE apps.";
+      };
+
+      merkuro = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Enable Merkuro apps (agenda, contacts and mails).";
+      };
     };
   };
 
@@ -70,7 +87,7 @@ in
 
       kde-pim = {
         enable = true;
-        merkuro = true;
+        merkuro = config.nixos.desktop.desktopEnvironment.plasma6.merkuro;
       };
     };
 
@@ -96,19 +113,25 @@ in
           plasma-workspace-wallpapers
           plasma-welcome
           kmahjongg
+          kmail
           kmines
           konversation
+          korganizer
           kpat
           ksudoku
           ktorrent
-        ];
-
-      systemPackages = (
-        with pkgs;
-        [
-          kdiff3
+          ktnef
         ]
-      ) ++ (
+        ++ lib.optionals (!config.nixos.desktop.desktopEnvironment.plasma6.essentialApps) (
+          with pkgs;
+          with kdePackages;
+          [
+            skanpage
+            okular
+          ]
+        );
+
+      systemPackages =
         with pkgs;
         with kdePackages;
         [
@@ -120,7 +143,6 @@ in
           plasma-disks
           plasma5support
           plasma-desktop
-          plasma-activities
           plasma-thunderbolt
           plasma-integration
           plasma-systemmonitor
@@ -136,8 +158,6 @@ in
           bluedevil
           kdeplasma-addons
           kaccounts-integration
-          akonadi
-          akonadi-calendar-tools
           filelight
           maliit-keyboard
           libksysguard
@@ -148,16 +168,13 @@ in
           kdepim-runtime
           kdepim-addons
           kcalc
-          korganizer
           kcharselect
           kcolorchooser
           ksystemlog
-          isoimagewriter
           kwallet-pam
           sddm-kcm
           wallpaper-engine-plugin
-        ]
-      );
+        ];
     };
   };
 }

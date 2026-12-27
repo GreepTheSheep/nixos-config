@@ -39,8 +39,9 @@
     nixos = {
       desktop = {
         enable = true;
-        desktopEnvironment = {
-          plasma6.enable = true;
+        desktopEnvironment.plasma6 = {
+          enable = true;
+          essentialApps = false;
         };
         displayManager = {
           defaultSession = "plasma";

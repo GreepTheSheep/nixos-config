@@ -163,10 +163,6 @@ in
           # Set default web browser
           BrowserApplication = lib.mkMerge [
             (lib.mkIf (
-              config.homeManager.applications.browser.firefox.enable
-              && config.homeManager.applications.browser.helium.enable
-            ) "re.sonny.Junction.desktop")
-            (lib.mkIf (
               !config.homeManager.applications.browser.firefox.enable
               && config.homeManager.applications.browser.helium.enable
             ) "helium.desktop")

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.nixos = {
@@ -17,7 +22,6 @@
       wl-clipboard
       hardinfo2
       imagemagick
-      junction
       croc
     ];
   };

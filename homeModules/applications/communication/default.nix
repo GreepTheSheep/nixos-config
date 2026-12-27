@@ -22,8 +22,8 @@
   config = lib.mkIf config.homeManager.applications.communication.enable {
     homeManager.applications.communication = {
       discord.enable = true;
-      element.enable = true;
-      mumble.enable = true;
+      element.enable = lib.mkDefault false;
+      mumble.enable = lib.mkDefault false;
       thunderbird.enable = true;
     };
   };

@@ -9,7 +9,6 @@ let
   browser = [
     "helium.desktop;"
     "firefox.desktop;"
-    "re.sonny.Junction.desktop;"
   ];
   chrome = [ "helium.desktop;" ];
   firefox = [ "firefox.desktop;" ];
@@ -20,7 +19,6 @@ let
   pdfviewer = [
     "helium.desktop;"
     "firefox.desktop;"
-    "re.sonny.Junction.desktop;"
   ];
   imageviewer = [ "org.kde.gwenview.desktop;" ];
   editor = [ "org.kde.kate.desktop;" ];
