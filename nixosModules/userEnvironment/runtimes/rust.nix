@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   options.nixos = {
@@ -26,9 +31,13 @@
   #   # extensions: .override { extensions = [ "rustfmt" "clippy" ]; }
 
   config = lib.mkIf config.nixos.userEnvironment.runtimes.rust.enable {
-    environment.systemPackages = with pkgs; [
-      rustc
-      cargo
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        rustc
+        cargo
+      ];
+
+      sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+    };
   };
 }
