@@ -78,6 +78,9 @@
         direnv
         niv
 
+        # development tools
+        gcc
+
         ntfsprogs # ntfs3g
         ntfsprogs-plus # NTFS file system utilities
         exfatprogs # exFAT file system utilities
